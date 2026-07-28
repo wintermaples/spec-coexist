@@ -26,7 +26,7 @@ An agent that "parallelizes what it can and sequences the rest" is hard to audit
 
 ## Repository assumption
 
-This ruleset assumes the repository uses the `spec-coexist` subsystem layout (`docs/subsystems/{id}_{name}/{name}-design.md`), which also supports nested subsystems (for example, `docs/subsystems/{parent_id}_{parent}/subsystems/{id}_{name}/{name}-design.md`).
+This ruleset assumes the repository uses the `spec-coexist` subsystem layout (`docs/subsystems/{id}_{name}/{name}-design.html`), which also supports nested subsystems (for example, `docs/subsystems/{parent_id}_{parent}/subsystems/{id}_{name}/{name}-design.html`).
 
 - **Flat identifiers** for edge lists, evidence directories, and changelog filenames use `~`-separated qualified IDs (e.g. `001_common~001_notification`).
 - **Git branch names** replace `~` with `--` (e.g. `parallel/001_common--001_notification`) because git refs cannot contain `~`.

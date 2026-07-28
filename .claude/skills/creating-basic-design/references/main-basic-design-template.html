@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基本設計書（全体版）</title>
+<link rel="stylesheet" href="_assets/spec.css">
+<script defer src="_assets/spec.js"></script>
+<!-- GUIDE: 本テンプレートは docs/main-basic-design.html に配置する前提。
+     アセットパスは docs ルート直下なので "_assets/…" のまま使う。
+     spec-meta 仕様: .claude/skills/_shared/references/doc-reference-syntax.md
+     ライフサイクル規則: .claude/skills/_shared/references/doc-lifecycle.md -->
+<script type="application/json" id="spec-meta">
+{
+  "id": "main-basic-design",
+  "title": "基本設計書（全体版）",
+  "version": "0.1",
+  "status": "draft",
+  "extends": ["./main-requirements.html"],
+  "supersedes": [],
+  "superseded_by": [],
+  "related": []
+}
+</script>
+</head>
+<body>
+<!-- GUIDE: 本書はプロジェクト全体に共通する設計方針と、サブシステム単位の基本設計書への
+     インデックスのみを扱う。サブシステム固有の機能設計・画面・DB・バッチ等の詳細は、
+     各サブシステムの基本設計書（subsystem-basic-design-template.html）に書く。
+     生成した文書に GUIDE コメントを 1 つでも残すと機械チェックでエラーになる。 -->
+<header>
+  <h1>基本設計書（全体版）</h1>
+  <!-- GUIDE: バージョンとステータスは spec-meta から spec.js がバッジ描画するため、
+       doc-meta 表には書かない（人間専用フィールドのみ）。 -->
+  <table class="doc-meta">
+    <thead><tr><th>項目</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>プロジェクト名</td><td></td></tr>
+      <tr><td>文書番号</td><td></td></tr>
+      <tr><td>作成日</td><td>YYYY-MM-DD</td></tr>
+      <tr><td>作成者</td><td></td></tr>
+      <tr><td>承認者</td><td></td></tr>
+    </tbody>
+  </table>
+  <section id="revision-history">
+    <h2>改訂履歴</h2>
+    <table class="revision-history">
+      <thead><tr><th>版</th><th>日付</th><th>変更者</th><th>変更内容</th></tr></thead>
+      <tbody>
+        <tr><td>0.1</td><td>YYYY-MM-DD</td><td></td><td>初版作成</td></tr>
+      </tbody>
+    </table>
+  </section>
+</header>
+<nav id="toc"><!-- spec.js が h2/h3 から自動生成 --></nav>
+<main>
+
+<section>
+  <h2 id="sec-1">1. はじめに</h2>
+
+  <h3 id="sec-1-1">1.1 本書の目的</h3>
+  <!-- GUIDE: 誰（開発／運用／次フェーズ）が何の判断に使う文書かを宣言する。
+       文書自体を説明してよいのは本節のみ（可読性 Appendix A の例外）。 -->
+
+  <h3 id="sec-1-2">1.2 本書の位置付け（文書体系）</h3>
+  <p>全体基本設計書を頂点とする基本設計文書の階層。各サブシステム基本設計書は本書を extends で継承する。</p>
+  <pre>
+main-basic-design.html  （本書：全体共通・インデックス）
+└── subsystems/
+    ├── 001_example-a/example-a-design.html
+    ├── 002_example-b/example-b-design.html
+    └── ...
+  </pre>
+
+  <h3 id="sec-1-3">1.3 適用範囲</h3>
+
+  <h3 id="sec-1-4">1.4 用語定義（プロジェクト共通）</h3>
+  <table>
+    <caption>プロジェクト全体で共通に用いる設計用語の定義。行=用語。</caption>
+    <thead><tr><th>用語</th><th>定義</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-1-5">1.5 関連文書</h3>
+  <table>
+    <caption>本書の前提・参照先となる文書の一覧。行=文書。備考列に相対パスリンクを置く。</caption>
+    <thead><tr><th>文書名</th><th>版</th><th>備考</th></tr></thead>
+    <tbody>
+      <tr><td>全体要件定義書</td><td></td><td><a href="./main-requirements.html">全体要件定義書</a></td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-1-6">1.6 対象外一覧</h3>
+  <!-- GUIDE: H2 章を丸ごと対象外にする場合は、本文にその章見出しを残し
+       「該当なし — 理由：…」を 1 行書く（この表には載せない）。
+       H3 以下の節を対象外にする場合は、本文から見出しを削除し、この表に 1 行追加する。
+       検証時、テンプレート全節が「本文見出し ∪ この表の行」に現れることを確認する。 -->
+  <table>
+    <caption>本書で対象外と判断したテンプレート節の一覧。行=対象外にした節（H3 以下）。</caption>
+    <thead><tr><th>テンプレート上の節</th><th>対象外の理由</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section>
+  <h2 id="sec-2">2. システム全体概要</h2>
+
+  <h3 id="sec-2-1">2.1 システムコンセプト</h3>
+  <!-- GUIDE: 目的・価値を 1 段落。要件定義書の再掲ではなく、設計上の指針として再整理する。 -->
+
+  <h3 id="sec-2-2">2.2 全体システム構成図（論理 / 物理）</h3>
+  <!-- GUIDE: 論理構成図＝サブシステム・共通基盤・外部システムの関係。
+       物理構成図＝サーバ・ネットワーク・データセンター／クラウドリージョン。
+       Mermaid を第一選択とし、図の直前にキャプション 1 文（何を示すか＋ノード／エッジが何か）を置く。 -->
+  <pre class="mermaid">
+flowchart LR
+  %% 論理構成図をここに描く
+  </pre>
+
+  <h3 id="sec-2-3">2.3 全体ネットワーク構成図</h3>
+  <!-- GUIDE: セグメント、FW、DMZ、VPC、接続ポイントを記載する。 -->
+  <pre class="mermaid">
+flowchart LR
+  %% ネットワーク構成図をここに描く
+  </pre>
+
+  <h3 id="sec-2-4">2.4 クラウド / オンプレ構成方針</h3>
+  <!-- GUIDE: 採用するクラウド事業者、リージョン、マルチ AZ 方針など。 -->
+</section>
+
+<section>
+  <h2 id="sec-3">3. 全体アーキテクチャ設計</h2>
+
+  <h3 id="sec-3-1">3.1 アーキテクチャ方式</h3>
+  <!-- GUIDE: モノリス／マイクロサービス／イベント駆動などの採用方式と採用理由。 -->
+
+  <h3 id="sec-3-2">3.2 採用技術スタック</h3>
+  <table>
+    <caption>レイヤ別の採用技術。行=レイヤ。保守性のためバージョンを必ず書く。</caption>
+    <thead><tr><th>レイヤ</th><th>技術 / 製品</th><th>バージョン</th><th>備考</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-3-3">3.3 開発・実行標準</h3>
+  <ul>
+    <li>開発言語 / フレームワーク：</li>
+    <li>コーディング規約：</li>
+    <li>命名規則：</li>
+    <li>ライブラリ管理：</li>
+    <li>CI/CD 方針：</li>
+  </ul>
+
+  <h3 id="sec-3-4">3.4 共通基盤サービス</h3>
+  <!-- GUIDE: 認証基盤、API ゲートウェイ、ログ基盤、メッセージング等、
+       複数サブシステムから利用される基盤のみを載せる。 -->
+  <table>
+    <caption>複数サブシステムが利用する共通基盤サービス。行=基盤（主キー：基盤ID）。</caption>
+    <thead><tr><th>基盤ID</th><th>名称</th><th>概要</th><th>利用サブシステム</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section>
+  <h2 id="sec-4">4. サブシステム構成</h2>
+
+  <h3 id="sec-4-1">4.1 サブシステム全体図</h3>
+  <!-- GUIDE: 要件定義書より設計寄り（通信方式・プロトコルを含む）の図にする。 -->
+  <pre class="mermaid">
+flowchart LR
+  %% サブシステム全体図をここに描く
+  </pre>
+
+  <h3 id="sec-4-2">4.2 サブシステム一覧（インデックス）</h3>
+  <table>
+    <caption>本プロジェクトを構成するサブシステムの索引。行=サブシステム（主キー：サブシステムID）。</caption>
+    <thead><tr><th>#</th><th>サブシステムID</th><th>サブシステム名</th><th>概要</th><th>主担当</th><th>基本設計書</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>001_example-a</td><td></td><td></td><td></td><td><a href="./subsystems/001_example-a/example-a-design.html">example-a 基本設計書</a></td></tr>
+      <tr><td>2</td><td>002_example-b</td><td></td><td></td><td></td><td><a href="./subsystems/002_example-b/example-b-design.html">example-b 基本設計書</a></td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-4-3">4.3 サブシステム間連携設計</h3>
+  <table>
+    <caption>サブシステム境界を越える連携の一覧。行=連携（主キー：連携ID）。</caption>
+    <thead><tr><th>連携ID</th><th>送信元</th><th>送信先</th><th>方式 (REST/MQ/DB等)</th><th>同期/非同期</th><th>データ概要</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-4-4">4.4 サブシステム間共通データモデル</h3>
+  <!-- GUIDE: マスタ共有、ID体系、コード体系を記載する。 -->
+</section>
+
+<section>
+  <h2 id="sec-5">5. 共通設計</h2>
+
+  <h3 id="sec-5-1">5.1 共通画面設計方針</h3>
+  <ul>
+    <li>デザインシステム：</li>
+    <li>共通UI部品：</li>
+    <li>レスポンシブ / アクセシビリティ：</li>
+  </ul>
+
+  <h3 id="sec-5-2">5.2 共通API設計方針</h3>
+  <ul>
+    <li>API 設計スタイル（REST/GraphQL等）：</li>
+    <li>URI 命名：</li>
+    <li>認証・認可：</li>
+    <li>エラー応答形式：</li>
+    <li>バージョニング：</li>
+  </ul>
+
+  <h3 id="sec-5-3">5.3 共通データベース設計方針</h3>
+  <ul>
+    <li>DBMS：</li>
+    <li>スキーマ分割方針：</li>
+    <li>命名規則：</li>
+    <li>コード体系：</li>
+    <li>マスタ管理方針：</li>
+  </ul>
+
+  <h3 id="sec-5-4">5.4 共通ログ設計</h3>
+  <ul>
+    <li>ログ種別（アプリ/アクセス/監査）：</li>
+    <li>フォーマット：</li>
+    <li>保管期間：</li>
+  </ul>
+
+  <h3 id="sec-5-5">5.5 共通エラーハンドリング方針</h3>
+
+  <h3 id="sec-5-6">5.6 共通バッチ / ジョブ運用方針</h3>
+</section>
+
+<section>
+  <h2 id="sec-6">6. 全体非機能設計</h2>
+
+  <h3 id="sec-6-1">6.1 可用性設計（冗長化、DR、RTO/RPO）</h3>
+
+  <h3 id="sec-6-2">6.2 性能設計（容量見積、負荷分散、キャッシュ）</h3>
+
+  <h3 id="sec-6-3">6.3 セキュリティ設計</h3>
+  <ul>
+    <li>認証・認可基盤：</li>
+    <li>通信暗号化：</li>
+    <li>データ暗号化：</li>
+    <li>監査ログ：</li>
+    <li>脆弱性対策：</li>
+  </ul>
+
+  <h3 id="sec-6-4">6.4 運用・保守設計</h3>
+  <ul>
+    <li>監視方針：</li>
+    <li>バックアップ / リストア：</li>
+    <li>ジョブ運用：</li>
+    <li>障害対応フロー：</li>
+  </ul>
+
+  <h3 id="sec-6-5">6.5 移行設計方針</h3>
+
+  <h3 id="sec-6-6">6.6 環境構成（本番 / ステージング / 開発）</h3>
+</section>
+
+<section>
+  <h2 id="sec-7">7. 全体テスト方針</h2>
+
+  <h3 id="sec-7-0">7.0 既定テスト戦略 tier (default test-strategy)</h3>
+  <!-- GUIDE: 必須。本システム全体の既定テスト戦略 tier を宣言する。
+       `strict` / `pipeline` / `ui` のいずれか。既定は `strict`。
+       各サブシステムが基本設計書 §12.0 で個別に上書きできる。
+       詳細は implementing-from-spec/references/tdd-discipline.md §Test Strategy Tiers -->
+  <ul>
+    <li><strong>default test-strategy:</strong> <code>strict</code></li>
+    <li><strong>選定理由:</strong> </li>
+  </ul>
+
+  <h3 id="sec-7-1">7.1 テスト種別</h3>
+  <ul>
+    <li>単体 / 結合 / 総合 / 受入：</li>
+    <li>サブシステム結合テスト方針：</li>
+    <li>性能・セキュリティテスト：</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="sec-8">8. 課題・リスク</h2>
+  <table>
+    <caption>複数サブシステムにまたがる設計上の課題・リスクの一覧。行=課題（主キー：ID）。</caption>
+    <thead><tr><th>ID</th><th>内容</th><th>関連サブシステム</th><th>影響</th><th>対応方針</th><th>状況</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section>
+  <h2 id="sec-appendix">付録</h2>
+  <h3 id="sec-appendix-a">A. 参考資料</h3>
+  <h3 id="sec-appendix-b">B. プロジェクト共通用語集</h3>
+  <h3 id="sec-appendix-c">C. 全体構成図</h3>
+  <h3 id="sec-appendix-d">D. サブシステム関連図</h3>
+</section>
+
+</main>
+</body>
+</html>

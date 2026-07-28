@@ -57,6 +57,7 @@ A state expresses the condition the subject is in, so use **noun or adjective ph
 - Keep granularity consistent within a diagram (avoid mixing "Application" with "Credit-check suspension substate").
 - Don't mix English and other languages. Pick one style.
 - Avoid spaces and symbols in IDs; alias display names with `state "Draft" as Draft`.
+- State IDs are diagram-internal handles. They **MUST NOT** be referenced in body prose; prose refers to the displayed state name.
 
 ```
 stateDiagram-v2

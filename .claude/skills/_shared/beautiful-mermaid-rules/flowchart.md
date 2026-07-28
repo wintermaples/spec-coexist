@@ -57,6 +57,8 @@ Rather than defaulting to a flowchart, **choosing the right diagram kind is the 
   - State nodes: adjective/noun phrase (e.g., "Processing")
 - Do not mix noun-ending and verb-ending styles within the same diagram.
 - Make node IDs alphanumeric (`validateOrder`) and keep labels localized, which helps diff management.
+- Node IDs are diagram-internal handles. They **MUST NOT** be referenced in body prose; prose refers to the node's displayed label (its canonical name).
+- Do not satisfy the 15-character guideline by inventing abbreviations that do not exist in the body text. Wrap with `<br/>`, use the canonical name, or show `name<br/>(ID)` when the element has a global ID.
 
 ```mermaid
 flowchart LR

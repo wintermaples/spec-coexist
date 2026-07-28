@@ -117,18 +117,18 @@ jobs:
           BASE_REF="origin/${{ github.base_ref }}"
           bash .claude/skills/_shared/scripts/verify_traceability.sh "${BASE_REF}"
 
-  check-doc-links:
-    name: Check document links
+  check-docs:
+    name: Check document links and readability
     runs-on: ubuntu-latest
     needs: detect-tier
     if: needs.detect-tier.outputs.tier == 'T2' || needs.detect-tier.outputs.tier == 'T3'
     steps:
       - uses: actions/checkout@v4
 
+      # No "not found, skipping" escape hatch: a missing checker script would
+      # turn this gate into a silent pass. Vendor the scripts with the workflow.
       - name: Validate doc links
-        run: |
-          if [ -f ".claude/skills/_shared/scripts/check_doc_links.sh" ]; then
-            bash .claude/skills/_shared/scripts/check_doc_links.sh --root docs --strict
-          else
-            echo "check_doc_links.sh not found, skipping"
-          fi
+        run: bash .claude/skills/_shared/scripts/check_doc_links.sh --root docs --strict
+
+      - name: Machine readability checks
+        run: bash .claude/skills/_shared/scripts/check_readability.sh --root docs --strict

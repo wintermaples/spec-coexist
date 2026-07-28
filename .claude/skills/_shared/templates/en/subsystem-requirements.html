@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requirements Definition — {{SUBSYSTEM_NAME}}</title>
+<!-- GUIDE: This document lives at docs/subsystems/{id}_{name}/{name}-requirements.html,
+     two levels below docs/, hence two "../" pairs. A nested subsystem
+     (subsystems/.../subsystems/...) adds one more "../" pair per extra level. -->
+<link rel="stylesheet" href="../../_assets/spec.css">
+<script defer src="../../_assets/spec.js"></script>
+<script type="application/json" id="spec-meta">
+{
+  "id": "{{SUBSYSTEM_ID}}_requirements",
+  "title": "Requirements Definition — {{SUBSYSTEM_NAME}}",
+  "version": "0.1",
+  "status": "draft",
+  "extends": ["{{EXTENDS_PATH}}"],
+  "supersedes": [],
+  "superseded_by": [],
+  "related": []
+}
+</script>
+<!-- GUIDE: {{EXTENDS_PATH}} resolves to ../../main-requirements.html for a
+     top-level subsystem; for a nested subsystem it points at the parent
+     subsystem's requirements document (extends chains child to root).
+
+     Metadata schema: .claude/skills/_shared/references/doc-reference-syntax.md
+     Lifecycle rules:   .claude/skills/_shared/references/doc-lifecycle.md
+     Prose quality:     .claude/skills/_shared/references/document-readability.md
+       (10 elements; Appendix A bans zero-information phrases; elements 8-10
+       govern linear reading, self-containment, and machine channels.)
+     ID references in prose use name-first form "name (ID)" per
+     .claude/skills/_shared/references/id-conventions.md, section
+     "Referencing IDs in prose" - e.g. "the password length minimum (REQ-AUTH-1)".
+
+     LENGTH POLICY (read before writing):
+     - There is NO target line/page count. Length MUST scale with feature
+       count and business complexity; a 3-feature subsystem stays short.
+     - Do not pad sections to look thorough; the urge to pad is the signal to
+       apply the two-tier out-of-scope rule:
+       * Whole chapter (h2) out of scope: keep the heading and write the single
+         line "Not applicable - reason: ...".
+       * Subsection (h3 and below) out of scope: delete the heading and add one
+         row to the out-of-scope list in section 1.4.
+       Example: a screen-only subsystem with no printed forms must not invent
+       a form - record the omission instead.
+     - The verification gate fails placeholders (TBD / TODO / ??? / empty
+       bullet lists). The two forms above pass.
+     - The template is a coverage checklist, not an essay assignment.
+     - Generated documents MUST NOT contain any surviving GUIDE comment. -->
+</head>
+<body>
+<header>
+  <h1>Requirements Definition — {{SUBSYSTEM_NAME}}</h1>
+  <!-- GUIDE: Version and status are rendered as badges by spec.js from
+       spec-meta - do not repeat them in this table. -->
+  <table class="doc-meta">
+    <tr><th>Subsystem ID</th><td>{{ID}}</td></tr>
+    <tr><th>Subsystem name</th><td>{{SUBSYSTEM_NAME}}</td></tr>
+    <tr><th>Created</th><td>YYYY-MM-DD</td></tr>
+    <tr><th>Author</th><td></td></tr>
+    <tr><th>Approver</th><td></td></tr>
+  </table>
+  <section id="revision-history">
+    <h2>Revision History</h2>
+    <table class="revision-history">
+      <thead><tr><th>Version</th><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>0.1</td><td>YYYY-MM-DD</td><td></td><td>Initial draft</td></tr>
+      </tbody>
+    </table>
+  </section>
+</header>
+<nav id="toc"><!-- populated by spec.js from h2/h3 --></nav>
+<main>
+
+<section>
+<h2 id="sec-1">1. Purpose and Scope</h2>
+
+<h3 id="sec-1-1">1.1 Purpose of this subsystem</h3>
+<!-- GUIDE: State what the subsystem exists to do and name the intended
+     readers of this document (readability element 2). -->
+
+<h3 id="sec-1-2">1.2 In scope</h3>
+
+<h3 id="sec-1-3">1.3 Out of scope</h3>
+<!-- GUIDE: System responsibilities this subsystem deliberately does NOT
+     cover. Template sections that do not apply go in 1.4 instead. -->
+
+<h3 id="sec-1-4">1.4 Out-of-scope template sections</h3>
+<!-- GUIDE: Two-tier rule for inapplicable template sections:
+     - Whole chapter (h2) out of scope: keep its heading and write the single
+       line "Not applicable - reason: ...". Do NOT add it here.
+     - Subsection (h3 and below) out of scope: delete its heading and record
+       it as one row in this table.
+     If every template section applies, replace the table with the single
+     line "No template sections are out of scope." -->
+<p>Template sections omitted from this document, keyed by template section name, with the reason each does not apply.</p>
+<table>
+  <thead><tr><th>Template section</th><th>Reason out of scope</th></tr></thead>
+  <tbody>
+    <tr><td></td><td></td></tr>
+  </tbody>
+</table>
+</section>
+
+<section>
+<h2 id="sec-2">2. Actors and Use Cases</h2>
+
+<h3 id="sec-2-1">2.1 Actors</h3>
+<!-- GUIDE: One canonical name per actor (readability element 5); reuse these
+     names in every use case and requirement. -->
+
+<h3 id="sec-2-2">2.2 Primary use cases</h3>
+
+<h3 id="sec-2-3">2.3 Alternative / exception flows</h3>
+</section>
+
+<section>
+<h2 id="sec-3">3. Functional Requirements</h2>
+<!-- GUIDE: Requirement IDs use the REQ-{{SUBSYSTEM}}-<n> form, where
+     {{SUBSYSTEM}} is the uppercase subsystem name
+     (.claude/skills/_shared/references/id-conventions.md). They are the
+     traceability key for DES-IDs and [REQ-xxx] test tags. The summary table
+     below is keyed by REQ-ID and each row links to the defining h4 heading.
+     In prose, reference requirements name-first: "the password length
+     minimum (REQ-AUTH-1)" - never the bare ID alone. -->
+<p>Functional requirements of this subsystem, keyed by REQ-ID; each row links to the requirement's detail heading below.</p>
+<table>
+  <thead><tr><th>REQ-ID</th><th>Requirement</th><th>Priority</th><th>Acceptance criteria</th></tr></thead>
+  <tbody>
+    <tr><td><a href="#REQ-{{SUBSYSTEM}}-1">REQ-{{SUBSYSTEM}}-1</a></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+<h4 id="REQ-{{SUBSYSTEM}}-1">REQ-{{SUBSYSTEM}}-1: (title)</h4>
+<!-- GUIDE: One requirement statement (SHALL form), its rationale, and its
+     acceptance criteria. Duplicate the h4 block per requirement,
+     incrementing <n>; the h4 id attribute is the canonical defining anchor. -->
+</section>
+
+<section>
+<h2 id="sec-4">4. Non-Functional Requirements</h2>
+<!-- GUIDE: Give each target a measurable threshold, not a vague qualifier. -->
+
+<h3 id="sec-4-1">4.1 Performance</h3>
+
+<h3 id="sec-4-2">4.2 Reliability</h3>
+
+<h3 id="sec-4-3">4.3 Security</h3>
+
+<h3 id="sec-4-4">4.4 Usability</h3>
+
+<h3 id="sec-4-5">4.5 Maintainability</h3>
+</section>
+
+<section>
+<h2 id="sec-5">5. Data Requirements</h2>
+
+<h3 id="sec-5-1">5.1 Key entities</h3>
+
+<h3 id="sec-5-2">5.2 Retention / lifecycle</h3>
+</section>
+
+<section>
+<h2 id="sec-6">6. External Interfaces</h2>
+<p>Interfaces this subsystem exposes or consumes, keyed by interface name, with direction seen from this subsystem.</p>
+<table>
+  <thead><tr><th>Name</th><th>Direction</th><th>Protocol</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</section>
+
+<section>
+<h2 id="sec-7">7. Constraints and Assumptions</h2>
+</section>
+
+<section>
+<h2 id="sec-8">8. Open Questions</h2>
+<p>Unresolved questions for this subsystem, keyed by question ID, with owner, due date, and current status.</p>
+<table>
+  <thead><tr><th>ID</th><th>Question</th><th>Raised</th><th>Due</th><th>Owner</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</section>
+
+</main>
+</body>
+</html>

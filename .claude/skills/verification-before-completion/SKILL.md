@@ -43,17 +43,18 @@ Evidence file schema and retention policy: `references/evidence-schema.md`.
 
 What counts as proof differs by artifact type (code vs document): `references/verification-modes.md`.
 
-## Document-mode proof: doc-link checker
+## Document-mode proof: machine checkers
 
-When the change touches any file under `docs/**/*.md`, the document-mode proof **MUST** include a fresh run of:
+When the change touches any file under `docs/` (both `.md` and `.html`), the document-mode proof **MUST** include a fresh run of both:
 
 ```bash
 .claude/skills/_shared/scripts/check_doc_links.sh --root docs --strict
+.claude/skills/_shared/scripts/check_readability.sh --root docs --strict
 ```
 
-Exit code 0 is required. Capture the command, output, and exit code as the RUN / READ evidence for step 3. Link-checker errors block the completion claim just like a failing test.
+Exit code 0 is required for both. Capture the commands, output, and exit codes as the RUN / READ evidence for step 3. Checker errors block the completion claim just like a failing test.
 
-Document-mode verification **MUST** also confirm every item of the 7-element readability checklist in `../_shared/references/document-readability.md` (§Verification Checklist). Any FAIL item blocks the completion claim until fixed.
+Document-mode verification **MUST** also confirm the judgment-only items of the 10-element readability checklist in `../_shared/references/document-readability.md` (§Verification Checklist) — the items the checkers cannot judge: reader fit, paragraph connection, topic test, self-containment. Any FAIL item blocks the completion claim until fixed.
 
 Anti-patterns and invalid rationalizations: `references/anti-patterns.md`.
 

@@ -6,7 +6,7 @@ Conformance keywords follow RFC 2119.
 
 > Within a spec-driven implementation, no line of production code **SHALL** be added or modified unless a failing test that exercises it already exists, has been run, and its failure has been recorded as `proof-type: tdd-red` evidence.
 
-This is the spec-coexist translation of the superpowers TDD Iron Law. It is **not** imported, and it is **intentionally narrower**: the Iron Law applies to code whose behaviour is specified by `docs/main-requirements.md`, `docs/main-basic-design.md`, or a subsystem equivalent.
+This is the spec-coexist translation of the superpowers TDD Iron Law. It is **not** imported, and it is **intentionally narrower**: the Iron Law applies to code whose behaviour is specified by `docs/main-requirements.html`, `docs/main-basic-design.html` (or their legacy `.md` counterparts), or a subsystem equivalent.
 
 ## Application boundary
 
