@@ -6,6 +6,11 @@ parses metadata (spec-meta JSON block for HTML, YAML-ish frontmatter for
 Markdown) and body links, and reports broken references, bad anchors,
 lifecycle violations, extends-cycles, and missing shared assets.
 
+Scan scope: only documents spec-coexist itself generates — `main-*.md/.html`
+directly under the root, the `main-detail-design/` tree, and the
+`subsystems/` tree. Other files under docs/ are user-owned content and are
+never scanned (they may freely coexist with the spec tree).
+
 Format contract: `.claude/skills/_shared/references/doc-reference-syntax.md`.
 Uses the Python standard library only. The "YAML" parser is a tiny subset
 sufficient for legacy frontmatter — scalars and flat lists of strings.
@@ -318,13 +323,33 @@ def is_excluded_dir(p: Path) -> bool:
     return any(part in ("_generated", "_assets") for part in p.parts)
 
 
+# spec-coexist writes its documents at fixed locations under the docs root:
+# main-* files directly at the root (main-requirements, main-basic-design),
+# the main-detail-design/ tree, and the subsystems/ tree. Everything else
+# under docs/ is user-owned content (guides, notes, ADRs, …) and MUST NOT
+# be scanned — the checkers own only what spec-coexist generates.
+SPEC_ROOT_FILE_RE = re.compile(r"^main-[a-z0-9][a-z0-9-]*\.(md|html)$")
+SPEC_SCOPE_DIRS = ("main-detail-design", "subsystems")
+
+
+def in_spec_scope(p: Path, root: Path) -> bool:
+    try:
+        rel = p.relative_to(root)
+    except ValueError:
+        return False
+    if len(rel.parts) == 1:
+        return bool(SPEC_ROOT_FILE_RE.match(rel.name))
+    return rel.parts[0] in SPEC_SCOPE_DIRS
+
+
 def collect_docs(root: Path, include_fixtures: bool = False) -> list[Path]:
     files: list[Path] = []
     for suffix in DOC_SUFFIXES:
         files.extend(root.rglob(f"*{suffix}"))
     return sorted(
         p for p in files
-        if not is_template_file(p)
+        if in_spec_scope(p, root)
+        and not is_template_file(p)
         and (include_fixtures or not is_intentional_fixture(p))
         and not is_excluded_dir(p)
     )
@@ -339,7 +364,8 @@ def check(root: Path, strict: bool, stale_days: int = STALE_DRAFT_DAYS,
     if not doc_files:
         findings.append(
             Finding("NO_DOCS_SCANNED", "warning", str(root),
-                    "no spec documents (*.md / *.html) found under root — "
+                    "no spec documents found under root (scope: main-*.md/.html "
+                    "at the root, main-detail-design/, subsystems/) — "
                     "the checker verified nothing")
         )
 

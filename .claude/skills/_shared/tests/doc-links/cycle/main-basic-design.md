@@ -4,7 +4,7 @@ title: B
 version: 0.1
 status: active
 extends:
-  - ./a.md
+  - ./main-requirements.md
 ---
 
 # B

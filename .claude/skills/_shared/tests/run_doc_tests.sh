@@ -102,6 +102,17 @@ run_json "D10: legacy md gets the text-level subset + LEGACY_MD notice" 0 \
     python3 "${SCRIPTS}/check_readability.py" --root "${HERE}/doc-links/good" --json
 
 echo ""
+echo "--- Scan scope: user docs under docs/ are never scanned ---"
+
+run_json "D12a: link checker ignores out-of-scope user docs" 0 \
+    "r['files_scanned'] == 1 and not r['errors'] and not r['warnings']" \
+    python3 "${SCRIPTS}/check_doc_links.py" --root "${HERE}/doc-links/scope" --json
+
+run_json "D12b: readability checker ignores out-of-scope user docs" 0 \
+    "r['files_scanned'] == 1 and not r['errors'] and not r['warnings']" \
+    python3 "${SCRIPTS}/check_readability.py" --root "${HERE}/doc-links/scope" --json
+
+echo ""
 echo "--- subsystem_deps.sh: HTML design docs ---"
 
 DEPS_OUT="$(ROOT="${HERE}/subsystem-deps" bash "${SCRIPTS}/subsystem_deps.sh" 2>/dev/null | sort -u)"

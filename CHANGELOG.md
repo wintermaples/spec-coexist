@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1 — 2026-07-29
+
+### 修正
+
+- **チェッカの走査範囲を spec-coexist 生成文書に限定。** `check_doc_links` / `check_readability` が走査するのは、docs ルート直下の `main-*.md` / `main-*.html`、`main-detail-design/` 配下、`subsystems/` 配下だけになった。それ以外に置いたユーザー文書（ガイド・メモ・ADR など）は、リンク切れや禁止句を含んでいても報告されず、仕様書ツリーと自由に共存できる。
+- 走査対象ゼロ時の `NO_DOCS_SCANNED` 警告文にスコープの説明を追記。規範（`doc-reference-syntax.md` 新節「Checker scan scope」）・verification ゲート・利用者ガイド（ja/en）にも同じスコープを明文化。
+- テスト fixture を spec-coexist の配置規則（`main-*` 直下・`subsystems/`）に改名し、対象外ユーザー文書が無視されることを検証する回帰テスト D12a/D12b と fixture `doc-links/scope/` を追加（doc スイートは 16 テストに拡大）。
+
 ## 2.0.0 — 2026-07-28
 
 人がレビューしやすい仕様書を生成させるための破壊的アップデート。既存の利用プロジェクトへの影響と移行方法を含む。
