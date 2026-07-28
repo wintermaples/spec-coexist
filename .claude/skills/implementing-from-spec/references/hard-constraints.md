@@ -2,8 +2,8 @@
 
 ## Input Document Checks
 
-- If `docs/main-requirements.md` or `docs/main-basic-design.md` is missing, the skill **MUST** halt immediately. There is nothing to implement without both.
-- For subsystem implementation, both `docs/subsystems/{id}_{name}/{name}-requirements.md` and `{name}-design.md` **MUST** exist; the skill **MUST** halt if either is absent.
+- If `docs/main-requirements.html` or `docs/main-basic-design.html` (or their legacy `.md` counterparts) is missing, the skill **MUST** halt immediately. There is nothing to implement without both.
+- For subsystem implementation, both `docs/subsystems/{id}_{name}/{name}-requirements.html` and `{name}-design.html` (or legacy `.md`) **MUST** exist; the skill **MUST** halt if either is absent.
 
 ## Plan Approval Gate
 
@@ -21,15 +21,15 @@ Every production change **MUST** be driven by a failing test observed in the cur
 
 Before reading the test strategy tier (step 5 in SKILL.md), the agent **MUST** check whether a detailed design document exists:
 
-- **Whole-system:** `docs/main-detail-design/index.md`
-- **Subsystem:** `docs/subsystems/{id}_{name}/detail-design/index.md`
+- **Whole-system:** `docs/main-detail-design/index.html`
+- **Subsystem:** `docs/subsystems/{id}_{name}/detail-design/index.html`
 
 This is a **soft gate**, not a hard halt:
 
 - **If present:** read all files in the `detail-design/` directory. Use the detailed design as additional implementation input alongside the basic design. The detailed design's sequence diagrams, state transitions, interface contracts, and processing flows **SHOULD** be reflected in the implementation plan.
 - **If absent:** display a clear warning to the user:
 
-  > ⚠ 詳細設計書 (`detail-design/index.md`) が見つかりません。詳細設計なしで実装を進めると、設計意図から乖離するリスクがあります。
+  > ⚠ 詳細設計書 (`detail-design/index.html`) が見つかりません。詳細設計なしで実装を進めると、設計意図から乖離するリスクがあります。
   > (a) 詳細設計なしで続行する
   > (b) 先に詳細設計を作成する → `spec-coexist:creating-detail-design`
 

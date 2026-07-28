@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>詳細設計書 — {{SUBSYSTEM_NAME}}</title>
+<!-- GUIDE: アセットパスは docs/ 直下からの深さに応じて ../ を 1 階層ごとに 1 つ重ねる。
+     本書は docs/subsystems/{id}_{name}/detail-design/index.html に置くため ../../../_assets/ となる。
+     ネストしたサブシステム（docs/subsystems/{parent}/subsystems/{id}_{name}/detail-design/）では
+     階層が 2 つ深くなるため ../../../../../_assets/ に調整する。 -->
+<link rel="stylesheet" href="../../../_assets/spec.css">
+<script defer src="../../../_assets/spec.js"></script>
+<script type="application/json" id="spec-meta">
+{
+  "id": "{{SUBSYSTEM_ID}}_detail-design",
+  "title": "詳細設計書 — {{SUBSYSTEM_NAME}}",
+  "version": "0.1",
+  "status": "draft",
+  "extends": ["../{{SUBSYSTEM_NAME}}-design.html"],
+  "supersedes": [],
+  "superseded_by": [],
+  "related": []
+}
+</script>
+<!-- GUIDE: メタデータ仕様: .claude/skills/_shared/references/doc-reference-syntax.md
+     ライフサイクル規則:  .claude/skills/_shared/references/doc-lifecycle.md -->
+</head>
+<body>
+<header>
+  <h1>詳細設計書 — {{SUBSYSTEM_NAME}}</h1>
+  <!-- GUIDE: バージョンとステータスは spec-meta から spec.js がバッジ表示する。この表には書かない。 -->
+  <table class="doc-meta">
+    <tr><th>サブシステムID</th><td>{{SUBSYSTEM_ID}}</td></tr>
+    <tr><th>サブシステム名</th><td>{{SUBSYSTEM_NAME}}</td></tr>
+    <tr><th>作成日</th><td>YYYY-MM-DD</td></tr>
+    <tr><th>作成者</th><td></td></tr>
+    <tr><th>承認者</th><td></td></tr>
+  </table>
+  <section id="revision-history">
+    <h2>改訂履歴</h2>
+    <table class="revision-history">
+      <thead>
+        <tr><th>版</th><th>日付</th><th>変更者</th><th>変更内容</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.1</td><td>YYYY-MM-DD</td><td></td><td>初版作成</td></tr>
+      </tbody>
+    </table>
+  </section>
+</header>
+<nav id="toc"><!-- spec.js が h2/h3 から自動生成 --></nav>
+<main>
+
+<section>
+  <h2 id="sec-1">1. 本書の目的</h2>
+
+  <h3 id="sec-1-1">1.1 位置付け</h3>
+  <!-- GUIDE: 対象読者（このサブシステムの実装者）と前提文書
+       （親サブシステム基本設計・main 詳細設計の読了）をここで明示する。
+       文書ナビゲーション文が許されるのはこの節のみ。 -->
+  <p>本書は基本設計書の各設計要素を、実装にブレが生じない精度まで具体化する。
+  Mermaid 図（シーケンス図・状態遷移図・フローチャート・クラス図等）を主な記法として、振る舞い・インターフェース・データフローを定義する。</p>
+  <ul>
+    <li>基本設計書で定めた「何を作るか」を受けて、「どのように振る舞うか」を定義する</li>
+    <li>実装コードそのものは書かない（コードは Mermaid 図では表現不可能な場合のみ許可）</li>
+    <li>実装者がこの文書を参照すれば、設計判断に迷わないことが到達点</li>
+  </ul>
+
+  <h3 id="sec-1-2">1.2 関連文書</h3>
+  <table>
+    <caption>本書の前提となる文書。行=文書、列=版と参照目的</caption>
+    <thead>
+      <tr><th>文書名</th><th>版</th><th>備考</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><a href="../{{SUBSYSTEM_NAME}}-design.html">基本設計書 — {{SUBSYSTEM_NAME}}</a></td><td></td><td>本書の上位文書</td></tr>
+      <tr><td><a href="../{{SUBSYSTEM_NAME}}-requirements.html">要件定義書 — {{SUBSYSTEM_NAME}}</a></td><td></td><td>要件トレーサビリティ</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-1-3">1.3 対象外一覧</h3>
+  <!-- GUIDE: H2 章を丸ごと対象外にする場合は、章見出しを残し本文に「該当なし — 理由：…」を 1 行書く。
+       H3 以下の節を対象外にする場合は、その見出しを削除しこの表に 1 行ずつ記録する。
+       対象外の節が無い場合はこの表を空のまま残さず「対象外の節なし」と 1 行で確定する。
+       モジュールファイル側はこの表を持たない（module-template.html の GUIDE を参照）。 -->
+  <table>
+    <caption>テンプレート上の節のうち本書で扱わないもの。行=節、列=対象外の理由</caption>
+    <thead>
+      <tr><th>テンプレート上の節</th><th>対象外の理由</th></tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2 id="sec-2">2. モジュール構成</h2>
+
+  <h3 id="sec-2-1">2.1 モジュール一覧</h3>
+  <!-- GUIDE: 基本設計書 §4 アプリケーション機能設計の機能を、凝集度の高いグループに
+       まとめてモジュール化する。各モジュールにモジュール ID を付与し、
+       対応する詳細設計ファイルへのリンクを記載する。
+       裸のモジュール ID を書けるのはこの表のモジュールID列（キー列）だけである。
+       本文・図中では名称先行形「モジュール名 (MOD-01)」で参照する。 -->
+  <table>
+    <caption>本サブシステムを構成するモジュール。行=モジュール（ID がキー）、列=責務と詳細設計ファイル</caption>
+    <thead>
+      <tr><th>モジュールID</th><th>モジュール名</th><th>責務</th><th>詳細設計ファイル</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>MOD-01</td><td></td><td></td><td><a href="./module-name.html">module-name</a></td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-2-2">2.2 モジュール依存関係図</h3>
+  <!-- GUIDE: flowchart でモジュール間の依存方向を示す。循環依存があれば設計の見直しを検討する。
+       ノードラベルは名称先行形「モジュール名 (MOD-01)」で書く。 -->
+  <p>モジュール間の依存方向。ノード=モジュール、矢印=依存の向き（呼出元 → 依存先）。</p>
+  <pre class="mermaid">
+flowchart TD
+    MOD01["module-name (MOD-01)"] --> MOD02["module-name-2 (MOD-02)"]
+  </pre>
+
+  <h3 id="sec-2-3">2.3 基本設計との対応</h3>
+  <!-- GUIDE: 全ての DES-ID が少なくとも 1 つのモジュールに対応していることを確認する。
+       トレーサビリティ表のため、裸 ID の記載を許可する。 -->
+  <table>
+    <caption>基本設計の機能ID / DES-ID とモジュールID の対応。行=基本設計側の設計要素</caption>
+    <thead>
+      <tr><th>基本設計 機能ID / DES-ID</th><th>モジュールID</th><th>備考</th></tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td>MOD-01</td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2 id="sec-3">3. 横断的設計事項</h2>
+  <!-- GUIDE: このサブシステム内で複数モジュールが共有するパターンを Mermaid 図で定義する。
+       各図には対象と鍵（参加者・分岐条件）を述べるキャプションを 1 文添える。
+       共有パターンが本章に 1 つも無い場合は、この H2 見出しを残し
+       本文に「該当なし — 理由：…」を 1 行書いて確定する。
+       一部の節（H3）だけが不要な場合は、その見出しを削除し §1.3 対象外一覧に記録する。 -->
+
+  <h3 id="sec-3-1">3.1 共通エラー処理フロー</h3>
+  <!-- GUIDE: Mermaid フローチャートで定義する。 -->
+
+  <h3 id="sec-3-2">3.2 共通データ変換パターン</h3>
+  <!-- GUIDE: フローチャート・クラス図で定義する。 -->
+
+  <h3 id="sec-3-3">3.3 共通認証・認可フロー</h3>
+  <!-- GUIDE: シーケンス図で定義する。 -->
+</section>
+
+<section>
+  <h2 id="sec-4">4. 設計判断記録</h2>
+  <!-- GUIDE: このサブシステム内での設計判断を ADR スタイルで記録する。
+       「何を」「なぜ」「どの選択肢から」選んだかを残す。
+       本文で判断を参照するときは名称先行形「判断事項名（DDR-01）」で書く。
+       裸 ID を書けるのはこの表の ID 列だけである。 -->
+  <table>
+    <caption>サブシステム内の設計判断。行=判断（ID がキー）、列=選択肢と決定理由</caption>
+    <thead>
+      <tr><th>ID</th><th>判断事項</th><th>選択肢</th><th>決定</th><th>理由</th><th>関連モジュール</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>DDR-01</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2 id="sec-5">5. 課題・リスク</h2>
+  <!-- GUIDE: サブシステム内に閉じる設計課題のみを記録する。 -->
+  <table>
+    <caption>サブシステム内の設計課題。行=課題（ID がキー）、列=影響と対応状況</caption>
+    <thead>
+      <tr><th>ID</th><th>内容</th><th>影響</th><th>対応方針</th><th>状況</th></tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+</body>
+</html>

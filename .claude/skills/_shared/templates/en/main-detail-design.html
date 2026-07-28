@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detailed Design (Whole System)</title>
+<!-- GUIDE: This document lives at docs/main-detail-design/index.html, one
+     level below docs/, hence one "../" pair. -->
+<link rel="stylesheet" href="../_assets/spec.css">
+<script defer src="../_assets/spec.js"></script>
+<script type="application/json" id="spec-meta">
+{
+  "id": "main-detail-design",
+  "title": "Detailed Design (Whole System)",
+  "version": "0.1",
+  "status": "draft",
+  "extends": ["../main-basic-design.html"],
+  "supersedes": [],
+  "superseded_by": [],
+  "related": []
+}
+</script>
+<!-- GUIDE: Metadata schema: .claude/skills/_shared/references/doc-reference-syntax.md
+     Lifecycle rules:   .claude/skills/_shared/references/doc-lifecycle.md
+     Prose quality:     .claude/skills/_shared/references/document-readability.md
+       (10 elements; Appendix A bans zero-information phrases; elements 8-10
+       govern linear reading, self-containment, and machine channels.)
+     ID references in prose use name-first form "name (ID)" per
+     .claude/skills/_shared/references/id-conventions.md, section
+     "Referencing IDs in prose".
+
+     NOTATION POLICY (read before writing):
+     - Mermaid diagrams are the PRIMARY notation (sequence, state, flowchart,
+       class, ER). Code snippets are allowed ONLY when a Mermaid diagram
+       cannot prevent implementation drift (e.g. complex regex, serialization
+       format, crypto config).
+     - When code is used, annotate with a comment explaining why Mermaid was
+       insufficient.
+     - This document specifies BEHAVIOR and CONTRACTS, not implementation.
+       Do not write function bodies, method implementations, or algorithm
+       pseudocode.
+
+     LENGTH POLICY:
+     - There is NO target line/page count.
+     - Inapplicable template sections follow the two-tier rule:
+       * Whole chapter (h2) out of scope: keep the heading and write the single
+         line "Not applicable - reason: ...".
+       * Subsection (h3 and below) out of scope: delete the heading and add one
+         row to the out-of-scope list in section 1.4.
+     - The template is a coverage checklist, not an essay.
+     - Generated documents MUST NOT contain any surviving GUIDE comment. -->
+</head>
+<body>
+<header>
+  <h1>Detailed Design (Whole System)</h1>
+  <!-- GUIDE: Version and status are rendered as badges by spec.js from
+       spec-meta - do not repeat them in this table. -->
+  <table class="doc-meta">
+    <tr><th>Project name</th><td></td></tr>
+    <tr><th>Document ID</th><td></td></tr>
+    <tr><th>Created</th><td>YYYY-MM-DD</td></tr>
+    <tr><th>Author</th><td></td></tr>
+    <tr><th>Approver</th><td></td></tr>
+  </table>
+  <section id="revision-history">
+    <h2>Revision History</h2>
+    <table class="revision-history">
+      <thead><tr><th>Version</th><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>0.1</td><td>YYYY-MM-DD</td><td></td><td>Initial draft</td></tr>
+      </tbody>
+    </table>
+  </section>
+</header>
+<nav id="toc"><!-- populated by spec.js from h2/h3 --></nav>
+<main>
+
+<section>
+<h2 id="sec-1">1. Introduction</h2>
+
+<h3 id="sec-1-1">1.1 Purpose</h3>
+<p>This document takes the architectural decisions from the basic design and specifies them with enough precision to prevent implementation drift. It also indexes the per-subsystem detailed-design documents. Mermaid diagrams are the primary notation.</p>
+
+<h3 id="sec-1-2">1.2 Relation to basic design</h3>
+<p>This document sits directly under the whole-system basic design; each subsystem keeps its own detail-design folder:</p>
+<pre>
+main-basic-design.html               (basic design: whole system)
+├── main-detail-design/              (this document: whole-system detail design)
+│   └── index.html
+├── subsystems/
+│   ├── 001_example-a/detail-design/ (subsystem detail design)
+│   │   ├── index.html
+│   │   ├── module-1.html
+│   │   └── module-2.html
+│   └── ...
+</pre>
+
+<h3 id="sec-1-3">1.3 Related documents</h3>
+<p>Upstream documents this design elaborates, keyed by document name, with the version consulted.</p>
+<table>
+  <thead><tr><th>Document</th><th>Version</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Basic Design (Whole System)</td><td></td><td>Parent document</td></tr>
+    <tr><td>Requirements (Whole System)</td><td></td><td>Traceability</td></tr>
+  </tbody>
+</table>
+
+<h3 id="sec-1-4">1.4 Out-of-scope template sections</h3>
+<!-- GUIDE: Two-tier rule for inapplicable template sections:
+     - Whole chapter (h2) out of scope: keep its heading and write the single
+       line "Not applicable - reason: ...". Do NOT add it here.
+     - Subsection (h3 and below) out of scope: delete its heading and record
+       it as one row in this table.
+     If every template section applies, replace the table with the single
+     line "No template sections are out of scope." -->
+<p>Template sections omitted from this document, keyed by template section name, with the reason each does not apply.</p>
+<table>
+  <thead><tr><th>Template section</th><th>Reason out of scope</th></tr></thead>
+  <tbody>
+    <tr><td></td><td></td></tr>
+  </tbody>
+</table>
+</section>
+
+<section>
+<h2 id="sec-2">2. Cross-Cutting Patterns</h2>
+<!-- GUIDE: If the project has no cross-cutting patterns at all, keep this
+     chapter heading and write the single line "Not applicable - reason: ...".
+     For an individual subsection below that does not apply, delete its
+     heading and add a row to the out-of-scope list in section 1.4. -->
+
+<h3 id="sec-2-1">2.1 Authentication / authorization flow</h3>
+<!-- GUIDE: Define with a sequence diagram in <pre class="mermaid">, preceded
+     by a one-line caption stating what it shows. -->
+
+<h3 id="sec-2-2">2.2 Common error handling flow</h3>
+<!-- GUIDE: Define with a flowchart. -->
+
+<h3 id="sec-2-3">2.3 Common data transformation patterns</h3>
+<!-- GUIDE: Define with a flowchart or class diagram. -->
+
+<h3 id="sec-2-4">2.4 Common logging patterns</h3>
+<!-- GUIDE: Define with a sequence diagram. -->
+</section>
+
+<section>
+<h2 id="sec-3">3. Subsystem Detailed Design Index</h2>
+<p>Per-subsystem detailed-design documents, keyed by subsystem ID; each row links to that subsystem's detail-design index.</p>
+<table>
+  <thead><tr><th>#</th><th>Subsystem ID</th><th>Subsystem name</th><th>Detailed design</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>001_example-a</td><td></td><td><a href="../subsystems/001_example-a/detail-design/index.html">detail-design</a></td><td></td></tr>
+    <tr><td>2</td><td>002_example-b</td><td></td><td><a href="../subsystems/002_example-b/detail-design/index.html">detail-design</a></td><td></td></tr>
+  </tbody>
+</table>
+</section>
+
+<section>
+<h2 id="sec-4">4. Design Decision Records (Cross-Cutting)</h2>
+<p>Cross-cutting design decisions, keyed by decision ID, recording the options weighed and the rationale for the choice.</p>
+<table>
+  <thead><tr><th>ID</th><th>Decision</th><th>Options considered</th><th>Chosen</th><th>Rationale</th><th>Related subsystems</th></tr></thead>
+  <tbody>
+    <tr><td>DDR-MAIN-01</td><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</section>
+
+<section>
+<h2 id="sec-5">5. Open Questions</h2>
+<p>Unresolved cross-cutting questions, keyed by question ID, with owner, due date, and current status.</p>
+<table>
+  <thead><tr><th>ID</th><th>Question</th><th>Related subsystem</th><th>Raised</th><th>Due</th><th>Owner</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</section>
+
+</main>
+</body>
+</html>

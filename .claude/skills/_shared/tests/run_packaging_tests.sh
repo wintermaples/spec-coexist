@@ -217,6 +217,30 @@ else
     fail "P6c: test runner MISSING"
 fi
 
+# Doc-tooling resources (v2.0.0: HTML specs + readability checker + shared assets)
+for f in \
+    assets/spec.css \
+    assets/spec.js \
+    scripts/check_readability.py \
+    scripts/check_readability.sh \
+    scripts/ensure_doc_assets.sh \
+    references/readability-rules.json \
+    tests/run_doc_tests.sh; do
+    if echo "$CONTENTS" | grep -q "spec-coexist/skills/_shared/${f}"; then
+        pass "P6d: _shared/${f} included"
+    else
+        fail "P6d: _shared/${f} MISSING"
+    fi
+done
+
+# English HTML templates (7 files)
+EN_HTML_COUNT=$(echo "$CONTENTS" | grep -c "spec-coexist/skills/_shared/templates/en/.*\.html" || true)
+if [[ "${EN_HTML_COUNT}" -eq 7 ]]; then
+    pass "P6e: 7 English HTML templates included"
+else
+    fail "P6e: expected 7 English HTML templates, found ${EN_HTML_COUNT}"
+fi
+
 # =======================================
 # Summary
 # ═══════════════════════════════════════

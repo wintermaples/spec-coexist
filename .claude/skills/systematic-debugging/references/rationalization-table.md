@@ -21,7 +21,7 @@ Conformance keywords follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) /
 | 13 | 「upstream のバグだから仕方ない」 | "It's upstream's fault, nothing to do." | Workaround を取るか pin するかを決めて evidence に残す (MUST). 放置は禁止. |
 | 14 | 「TODO コメント残しておけば大丈夫」 | "Leaving a TODO is good enough." | Orphan TODO は debt を隠す。Issue を切って link (MUST link). |
 | 15 | 「lint warning は無視していい」 | "These lint warnings don't matter." | Warning が関連している可能性を否定する証拠を出せ (MUST justify). |
-| 16 | 「ユーザの期待が間違っている」 | "The user's expectation is wrong." | 仕様に戻って確認せよ。`docs/main-requirements.md` / subsystem requirements を読む (MUST re-check). |
+| 16 | 「ユーザの期待が間違っている」 | "The user's expectation is wrong." | 仕様に戻って確認せよ。`docs/main-requirements.html` / subsystem requirements を読む (MUST re-check). |
 | 17 | 「debugging に飽きたのでここで止める」 | "I'm tired, stopping here." | Fatigue は stop condition ではない。`hypothesis-evidence-loop.md` termination 条件を満たすまで続けるか、明示的に escalate (MUST). |
 | 18 | 「以前のコミット blame で済む」 | "git blame shows someone else wrote it." | Blame は debugging ではない (`red-flags.md` #16). |
 

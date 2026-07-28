@@ -30,6 +30,8 @@ for SHA in $(git rev-list --reverse "${RANGE}"); do
         case "${f}" in
             *test*|*spec*|*__tests__*|tests/*|*_test.go|*_test.py)
                 HAS_TEST=1 ;;
+            docs/*|*/docs/*)
+                : ;;   # spec/docs tree (incl. .html specs): never production code
             *.md|*.json|*.yaml|*.yml|*.toml|.gitignore|Dockerfile*)
                 : ;;
             *) HAS_PROD=1 ;;

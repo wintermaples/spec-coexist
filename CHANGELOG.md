@@ -1,0 +1,42 @@
+# Changelog
+
+## 2.0.0 — 2026-07-28
+
+人がレビューしやすい仕様書を生成させるための破壊的アップデート。既存の利用プロジェクトへの影響と移行方法を含む。
+
+### 破壊的変更
+
+- **仕様書フォーマットを HTML に変更。** 要件定義書・基本設計書・詳細設計書（main / subsystem / module）は `.html` で生成する。YAML frontmatter は `<head>` 内の `spec-meta` JSON ブロックに置き換わり、全見出しが明示 `id`（`sec-4-3` 形式、REQ/DES 定義見出しは ID そのもの）を持つ。仕様書以外（質問票・evidence・README・生成レポート）は Markdown のまま。書式の典拠: `_shared/references/doc-reference-syntax.md`。
+- **既存 `.md` 仕様書の移行は revising 経由。** `revising` が次にその文書に触れたとき、`revising/references/md-to-html-conversion.md` のレシピで変換する。一括変換ツールは提供しない。移行期間中、チェッカは両形式を検証する。
+- **バージョン表記の統一。** 1.4.0 / 1.4.1 が混在していた 4 つのマニフェストを 2.0.0 に揃えた。
+
+### 可読性フレームワークの拡張（7 要素 → 10 要素）
+
+- `_shared/references/document-readability.md` に通読型の 3 要素を追加: 8 通読性（話題テスト・定型句禁止・長文連結禁止）、9 自己完結性（分冊は冒頭の「前提と用語」だけで通読可能）、10 機械チャネル分離（散文は人間のため、機械向け情報は ID キー表・アンカー・メタデータへ）。
+- 文長の上限を規定（1 文 120 字 / 英 50 語。箇条書き・表セルにも適用）。表セルは 1 文・120 字まで。
+- 付録 A に情報量ゼロの定型句リスト（ja/en）を新設。
+- DRY を緩和: 規範的定義は 1 箇所のまま、参照点での要点 1 文の再掲（informative restatement）を推奨。矛盾時は定義側が正。
+- 裸 ID を禁止: 散文・図ラベルでは名称先行形「名称（ID）」で参照する（`id-conventions.md` に名称先行規則を新設）。トレーサビリティのスキャナ正規表現は無変更で動く。
+- 文書ローカル略号（`T1`、`パターンA` 等）をテンプレートの見本から排除。CRUD 図の列はテーブル物理名、行は「機能名 (DES-ID)」。
+- 「該当なし」節の量産を廃止: 節・項（H3 以下）の対象外は §1 の「対象外一覧」表に 1 行で記録し、本文から見出しを削除する。章（H2）丸ごとの対象外は従来どおり。
+
+### 機械検証の追加
+
+- 新チェッカ `_shared/scripts/check_readability.py`（+ `.sh` ラッパ、設定 `_shared/references/readability-rules.json`、プロジェクト上書きは `docs/_assets/readability-rules.json`）。裸 ID・禁止定型句・文長／セル長超過・プレースホルダ残存・spec-meta と改訂履歴の版不一致を検出する。
+- `check_doc_links.py` を `.md` + `.html` 両対応に改修。明示 id によるアンカー検証、ページ内リンク検証、重複 id 検出、共有アセット参照検証、そして「0 件スキャンで合格」を防ぐ NO_DOCS_SCANNED ガードを追加。
+- Document Mode（`verification-before-completion`）に両チェッカの exit 0 を必須化。適用スキル一覧から漏れていた `creating-detail-design` を追加（既存バグの修正）。
+- CI テンプレート（`_utils/github-workflows/spec-coexist.yml`）で両チェッカを実行。「スクリプトがなければスキップ」の逃げ道を削除。
+
+### レビューの強化
+
+- 新設 `code-review-loop/references/document-review-addendum.md`: 仕様書 diff のレビューは対象読者のペルソナで頭から通読し、`Readability (通読)` 節を必ず出力する。添付義務は dispatch 手順側にあるため、レビュアーテンプレートを差し替えても消えない。
+- `severity-policy.md` に仕様書レビューの severity 表を追加。通読阻害欠陥（裸 ID・文長超過・セル内複文など）は Important 固定で、Minor への格下げ禁止。
+- `creating-requirements` に文書レビューステップを新設（従来はレビューなし）。
+
+### 共有アセット
+
+- `_shared/assets/spec.css` / `spec.js` を新設し、`ensure_doc_assets.sh` が利用側の `docs/_assets/` に配置する。spec.js はメタバッジ・目次・Mermaid 描画（CDN、オフライン時はソース表示に劣化）とパン・ズーム操作を提供する。
+
+### テスト
+
+- 新スイート `run_doc_tests.sh`（D1–D11）: 従来どのランナーも実行していなかった doc-links fixtures を配線し、HTML fixtures・可読性 fixtures・subsystem_deps スモークを追加。無音パス回帰（スキャン件数 > 0）を常時検証する。

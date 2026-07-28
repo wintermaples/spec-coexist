@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基本設計書 — {{SUBSYSTEM_NAME}}</title>
+<link rel="stylesheet" href="../../_assets/spec.css">
+<script defer src="../../_assets/spec.js"></script>
+<!-- GUIDE: 本テンプレートは docs/subsystems/{id}_{name}/{name}-design.html に配置する前提
+     （docs ルートから 2 階層下 → ../../_assets/…）。ネストしたサブシステム
+     （docs/subsystems/{親}/subsystems/{子}/）では階層が 1 段増えるごとに ../ を
+     1 組（../../ → ../../../../）追加する。
+     spec-meta 仕様: .claude/skills/_shared/references/doc-reference-syntax.md
+     ライフサイクル規則: .claude/skills/_shared/references/doc-lifecycle.md
+     {{EXTENDS_DESIGN_PATH}} には親の基本設計書への相対パス
+     （通常 ../../main-basic-design.html）を入れる。 -->
+<script type="application/json" id="spec-meta">
+{
+  "id": "{{SUBSYSTEM_ID}}_basic-design",
+  "title": "基本設計書 — {{SUBSYSTEM_NAME}}",
+  "version": "0.1",
+  "status": "draft",
+  "extends": ["./{{SUBSYSTEM_NAME}}-requirements.html", "{{EXTENDS_DESIGN_PATH}}"],
+  "supersedes": [],
+  "superseded_by": [],
+  "related": []
+}
+</script>
+</head>
+<body>
+<!-- GUIDE: 本書はひとつのサブシステムに閉じた基本設計のみを扱う。プロジェクト共通の
+     方針は全体基本設計書（main-basic-design.html）に従い、本書では差分と具体化のみを書く。
+     生成した文書に GUIDE コメントを 1 つでも残すと機械チェックでエラーになる。 -->
+<header>
+  <h1>基本設計書 — {{SUBSYSTEM_NAME}}</h1>
+  <!-- GUIDE: バージョンとステータスは spec-meta から spec.js がバッジ描画するため、
+       doc-meta 表には書かない（人間専用フィールドのみ）。 -->
+  <table class="doc-meta">
+    <thead><tr><th>項目</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>プロジェクト名</td><td></td></tr>
+      <tr><td>文書番号</td><td></td></tr>
+      <tr><td>作成日</td><td>YYYY-MM-DD</td></tr>
+      <tr><td>作成者</td><td></td></tr>
+      <tr><td>承認者</td><td></td></tr>
+    </tbody>
+  </table>
+  <section id="revision-history">
+    <h2>改訂履歴</h2>
+    <table class="revision-history">
+      <thead><tr><th>版</th><th>日付</th><th>変更者</th><th>変更内容</th></tr></thead>
+      <tbody>
+        <tr><td>0.1</td><td>YYYY-MM-DD</td><td></td><td>初版作成</td></tr>
+      </tbody>
+    </table>
+  </section>
+</header>
+<nav id="toc"><!-- spec.js が h2/h3 から自動生成 --></nav>
+<main>
+
+<section>
+  <h2 id="sec-1">1. はじめに</h2>
+
+  <h3 id="sec-1-1">1.1 目的</h3>
+  <!-- GUIDE: 本サブシステム基本設計書の読者（詳細設計者・実装者）と用途を宣言する。
+       文書自体を説明してよいのは本節のみ（可読性 Appendix A の例外）。 -->
+
+  <h3 id="sec-1-2">1.2 適用範囲</h3>
+
+  <h3 id="sec-1-3">1.3 用語定義</h3>
+  <table>
+    <caption>本サブシステム固有の設計用語の定義。行=用語。</caption>
+    <thead><tr><th>用語</th><th>定義</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-1-4">1.4 関連文書</h3>
+  <table>
+    <caption>本書の前提・参照先となる文書の一覧。行=文書。備考列に相対パスリンクを置く。</caption>
+    <thead><tr><th>文書名</th><th>版</th><th>備考</th></tr></thead>
+    <tbody>
+      <tr><td>要件定義書</td><td></td><td><a href="./{{SUBSYSTEM_NAME}}-requirements.html">{{SUBSYSTEM_NAME}} 要件定義書</a></td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-1-5">1.5 対象外一覧</h3>
+  <!-- GUIDE: H2 章を丸ごと対象外にする場合は、本文にその章見出しを残し
+       「該当なし — 理由：…」を 1 行書く（この表には載せない）。
+       H3 以下の節を対象外にする場合は、本文から見出しを削除し、この表に 1 行追加する。
+       検証時、テンプレート全節が「本文見出し ∪ この表の行」に現れることを確認する。 -->
+  <table>
+    <caption>本書で対象外と判断したテンプレート節の一覧。行=対象外にした節（H3 以下）。</caption>
+    <thead><tr><th>テンプレート上の節</th><th>対象外の理由</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section>
+  <h2 id="sec-2">2. システム全体概要</h2>
+
+  <h3 id="sec-2-1">2.1 システム概要</h3>
+  <!-- GUIDE: 本サブシステムの目的・提供機能を設計視点で 1 段落。 -->
+
+  <h3 id="sec-2-2">2.2 システム構成図</h3>
+  <!-- GUIDE: 論理構成図・物理構成図を Mermaid で描く。図の直前にキャプション 1 文
+       （何を示すか＋ノード／エッジが何か）を置く。 -->
+  <pre class="mermaid">
+flowchart LR
+  %% 論理構成図／物理構成図をここに描く
+  </pre>
+
+  <h3 id="sec-2-3">2.3 システム構成要素一覧</h3>
+  <table>
+    <caption>本サブシステムを構成する要素の一覧。行=構成要素。</caption>
+    <thead><tr><th>要素</th><th>種別</th><th>概要</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-2-4">2.4 方式設計</h3>
+  <ul>
+    <li>アーキテクチャ方式：</li>
+    <li>開発言語・フレームワーク：</li>
+    <li>ミドルウェア：</li>
+    <li>採用技術・標準：</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="sec-3">3. 業務設計</h2>
+
+  <h3 id="sec-3-1">3.1 業務フロー（システム化後）</h3>
+  <!-- GUIDE: 要件定義書の To-Be 業務フローをシステム機能に紐付けた形で再描画し、
+       手作業との境界を明示する。 -->
+  <pre class="mermaid">
+flowchart TD
+  %% システム化後の業務フローをここに描く
+  </pre>
+
+  <h3 id="sec-3-2">3.2 業務機能一覧</h3>
+  <table>
+    <caption>業務と機能の対応一覧。行=業務（主キー：業務ID）。関連機能ID 列は §4.1 の DES-ID を指す。</caption>
+    <thead><tr><th>業務ID</th><th>業務名</th><th>関連機能ID</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-3-3">3.3 業務ルール</h3>
+  <table>
+    <caption>システム実装レベルに落とした業務ルールの一覧。行=ルール（主キー：ルールID）。</caption>
+    <thead><tr><th>ルールID</th><th>内容</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section>
+  <h2 id="sec-4">4. アプリケーション機能設計</h2>
+
+  <h3 id="sec-4-1">4.1 機能一覧</h3>
+  <!-- GUIDE: 設計 ID は `DES-{{SUBSYSTEM}}-<n>` 形式（`{{SUBSYSTEM}}` はサブシステム名の
+       大文字形。`_shared/references/id-conventions.md` 準拠）。要件ID 列には対応する
+       `REQ-{{SUBSYSTEM}}-<n>` を必ず記載し、REQ-ID → DES-ID のトレーサビリティを成立させる。 -->
+  <table>
+    <caption>本サブシステムの機能一覧。行=機能（主キー：DES-ID）。要件ID 列が REQ-ID → DES-ID の対応を構成する。</caption>
+    <thead><tr><th>DES-ID</th><th>機能名</th><th>種別 (画面/バッチ/API)</th><th>概要</th><th>要件ID (REQ-ID)</th></tr></thead>
+    <tbody>
+      <tr><td>DES-{{SUBSYSTEM}}-1</td><td></td><td></td><td></td><td>REQ-{{SUBSYSTEM}}-1</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-4-2">4.2 機能関連図</h3>
+  <!-- GUIDE: 機能間の呼出関係・データフローを Mermaid で描く。 -->
+  <pre class="mermaid">
+flowchart LR
+  %% 機能関連図をここに描く
+  </pre>
+
+  <h3 id="sec-4-3">4.3 機能詳細</h3>
+  <!-- GUIDE: 機能ごとに h4 見出しを置く。見出しの id には DES-ID をそのまま使う
+       （文書内で一意な定義見出し）。本文中で ID に触れるときは名称先行形
+       「機能名（DES-…）」「要件名（REQ-…）」で書き、裸の ID を置かない。 -->
+  <h4 id="DES-{{SUBSYSTEM}}-1">DES-{{SUBSYSTEM}}-1: （設計要素名）</h4>
+  <ul>
+    <li>対応要件：（要件名）（<a href="./{{SUBSYSTEM_NAME}}-requirements.html#REQ-{{SUBSYSTEM}}-1">REQ-{{SUBSYSTEM}}-1</a>）</li>
+    <li>概要：</li>
+    <li>入力：</li>
+    <li>処理概要：</li>
+    <li>出力：</li>
+    <li>業務ルール：</li>
+    <li>例外処理：</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="sec-5">5. 画面設計</h2>
+  <!-- GUIDE: HTML はピクセル位置の描写に向かない。本章は画面の構成要素 (components) と
+       振る舞い (behaviors) を文章・表で確定させることに集中し、レイアウト図は
+       付録 C のモックアップ／ワイヤーフレーム集に外出しする。 -->
+
+  <h3 id="sec-5-1">5.1 画面一覧</h3>
+  <table>
+    <caption>本サブシステムの画面一覧。行=画面（主キー：画面ID）。対応機能ID 列は §4.1 の DES-ID を指す。</caption>
+    <thead><tr><th>画面ID</th><th>画面名</th><th>概要</th><th>利用者ロール</th><th>対応機能ID</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-5-2">5.2 画面遷移図</h3>
+  <!-- GUIDE: Mermaid `stateDiagram-v2` または `flowchart` で正常系・例外系をまとめて描く。 -->
+  <pre class="mermaid">
+stateDiagram-v2
+  %% 画面遷移図（正常系・例外系）をここに描く
+  </pre>
+
+  <h3 id="sec-5-3">5.3 共通UI方針</h3>
+  <!-- GUIDE: 全体デザインシステム（main 側）からの差分のみを書く。差分がなくても
+       裸のポインタ参照にせず、継承する方針の要点を 1 文で再掲する
+       （例：「main 側方針（デザインシステム X、WCAG 2.1 AA）に従う」）。 -->
+  <ul>
+    <li>デザインシステム／コンポーネントライブラリ：</li>
+    <li>レスポンシブ対応 (ブレークポイント／対応端末)：</li>
+    <li>アクセシビリティ基準 (WCAG 等)：</li>
+    <li>多言語・タイムゾーン・通貨表記：</li>
+  </ul>
+
+  <h3 id="sec-5-4">5.4 画面定義</h3>
+  <!-- GUIDE: 画面ごとに h4 見出し（id は sec-5-4-1, sec-5-4-2, …）を置き、
+       a)〜k) の h5（id は sec-5-4-1-a … sec-5-4-1-k）を順に埋める。
+       a)〜j) は原則必須、k) は任意。該当しない項目は h5 見出しを削除し、
+       §1.5 対象外一覧に「§5.4 x) 項目名（画面名）」として 1 行追加する。 -->
+
+  <h4 id="sec-5-4-1">5.4.1 （画面名）（画面ID）</h4>
+
+  <h5 id="sec-5-4-1-a">a) 概要</h5>
+  <ul>
+    <li>目的：</li>
+    <li>利用シーン (いつ／どの業務フローで開かれるか)：</li>
+    <li>対応機能ID：</li>
+    <li>利用者ロール：</li>
+  </ul>
+
+  <h5 id="sec-5-4-1-b">b) 画面構成 (領域分割)</h5>
+  <!-- GUIDE: 画面を意味的な領域に分割する。レイアウトの厳密な座標ではなく、
+       論理ブロックを列挙する。 -->
+  <table>
+    <caption>画面を構成する論理領域の一覧。行=領域（主キー：領域ID）。コンポーネントID 列は c) の一覧を指す。</caption>
+    <thead><tr><th>領域ID</th><th>領域名 (例: ヘッダ／ナビ／検索フォーム／結果一覧／操作パネル／フッタ)</th><th>役割</th><th>含むコンポーネントID</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h5 id="sec-5-4-1-c">c) コンポーネント一覧</h5>
+  <!-- GUIDE: 表示・入力・操作の各 UI 部品を列挙する。共通部品は名前のみ書き、
+       カスタム部品は概要も書く。 -->
+  <table>
+    <caption>画面上の UI 部品の一覧。行=コンポーネント（主キー：コンポーネントID）。</caption>
+    <thead><tr><th>コンポーネントID</th><th>種別 (テキスト/ラベル/フォーム/テーブル/ボタン/モーダル/トースト等)</th><th>ラベル</th><th>概要・特記事項</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h5 id="sec-5-4-1-d">d) 入出力項目定義</h5>
+  <!-- GUIDE: 入力フォームと表示フィールドをまとめて列挙する。 -->
+  <table>
+    <caption>画面の入力項目と表示フィールドの一覧。行=項目（主キー：項目ID）。</caption>
+    <thead><tr><th>項目ID</th><th>項目名</th><th>型</th><th>桁</th><th>必須</th><th>初期値</th><th>入力チェック (範囲・正規表現)</th><th>表示条件</th><th>編集条件 (disabled/read-only)</th><th>備考</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h5 id="sec-5-4-1-e">e) アクション・イベント</h5>
+  <!-- GUIDE: ボタン・リンク・入力イベントごとに、契機→検証→処理→結果遷移を確定する。 -->
+  <table>
+    <caption>画面上のアクションと結果の対応。行=アクション（主キー：アクションID）。</caption>
+    <thead><tr><th>アクションID</th><th>契機イベント (click / submit / onBlur 等)</th><th>前提条件</th><th>クライアント側検証</th><th>処理概要 (呼出 API/関数)</th><th>成功時挙動 (遷移／更新／メッセージ)</th><th>失敗時挙動</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h5 id="sec-5-4-1-f">f) 画面状態</h5>
+  <!-- GUIDE: 画面が取り得る状態を網羅する。状態ごとに、表示する領域・コンポーネントの
+       差分を書く。 -->
+  <table>
+    <caption>画面が取り得る状態と表示差分。行=状態。</caption>
+    <thead><tr><th>状態</th><th>発生条件</th><th>表示内容の差分</th></tr></thead>
+    <tbody>
+      <tr><td>初期表示</td><td></td><td></td></tr>
+      <tr><td>ローディング中</td><td></td><td></td></tr>
+      <tr><td>データなし (empty)</td><td></td><td></td></tr>
+      <tr><td>エラー</td><td></td><td></td></tr>
+      <tr><td>完了／成功</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h5 id="sec-5-4-1-g">g) 権限・可視性 (アクセス制御)</h5>
+  <table>
+    <caption>ロール別のアクセス制御マトリクス。行=ロール、列=可否と操作。</caption>
+    <thead><tr><th>ロール</th><th>閲覧可否</th><th>編集可否</th><th>操作可能アクション</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h5 id="sec-5-4-1-h">h) メッセージ一覧 (情報・警告・エラー)</h5>
+  <table>
+    <caption>画面が表示するメッセージの全文言。行=メッセージ（主キー：メッセージID）。</caption>
+    <thead><tr><th>メッセージID</th><th>種別</th><th>文言</th><th>表示契機</th><th>表示位置 (トースト/モーダル/インライン)</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h5 id="sec-5-4-1-i">i) アクセシビリティ要件</h5>
+  <ul>
+    <li>キーボード操作・タブ順序：</li>
+    <li>フォーカス制御 (モーダル開閉時の戻り先など)：</li>
+    <li>スクリーンリーダー向け ARIA 属性・代替テキスト：</li>
+    <li>カラーコントラスト・フォントサイズ：</li>
+  </ul>
+
+  <h5 id="sec-5-4-1-j">j) 画面間連携 (パラメータ受け渡し)</h5>
+  <ul>
+    <li>遷移元と受け取るパラメータ：</li>
+    <li>遷移先と渡すパラメータ：</li>
+    <li>「戻る」「キャンセル」「未保存変更あり」時の挙動：</li>
+  </ul>
+
+  <h5 id="sec-5-4-1-k">k) レイアウト概念図 (任意)</h5>
+  <!-- GUIDE: ワイヤーフレーム画像／Figma リンク／Mermaid `block-beta` 等を付録 C に置き、
+       ここはリンクのみ記載する。本セクション内に ASCII アートを書かない。 -->
+</section>
+
+<section>
+  <h2 id="sec-6">6. 帳票設計</h2>
+
+  <h3 id="sec-6-1">6.1 帳票一覧</h3>
+  <table>
+    <caption>本サブシステムの帳票一覧。行=帳票（主キー：帳票ID）。</caption>
+    <thead><tr><th>帳票ID</th><th>帳票名</th><th>出力媒体</th><th>出力契機</th><th>頻度</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-6-2">6.2 帳票レイアウト</h3>
+
+  <h3 id="sec-6-3">6.3 帳票項目定義</h3>
+  <table>
+    <caption>帳票の出力項目定義。行=項目。</caption>
+    <thead><tr><th>項目名</th><th>型</th><th>桁</th><th>編集仕様</th><th>備考</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section>
+  <h2 id="sec-7">7. バッチ設計</h2>
+
+  <h3 id="sec-7-1">7.1 バッチ一覧</h3>
+  <table>
+    <caption>本サブシステムのバッチ一覧。行=バッチ（主キー：バッチID）。</caption>
+    <thead><tr><th>バッチID</th><th>バッチ名</th><th>概要</th><th>実行契機</th><th>実行時間帯</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-7-2">7.2 バッチフロー</h3>
+  <!-- GUIDE: 処理単位の分割（DB 更新の粒度、再実行の単位）を意識して Mermaid で描く。 -->
+  <pre class="mermaid">
+flowchart TD
+  %% バッチフローをここに描く
+  </pre>
+
+  <h3 id="sec-7-3">7.3 バッチ詳細</h3>
+  <ul>
+    <li>入力：</li>
+    <li>処理概要：</li>
+    <li>出力：</li>
+    <li>異常時リカバリ：</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="sec-8">8. 外部インターフェース設計</h2>
+
+  <h3 id="sec-8-1">8.1 外部IF一覧</h3>
+  <table>
+    <caption>外部システムとのインターフェース一覧。行=インターフェース（主キー：I/F ID）。</caption>
+    <thead><tr><th>I/F ID</th><th>連携先</th><th>方式 (REST/SFTP/DB等)</th><th>方向</th><th>頻度</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-8-2">8.2 インターフェース詳細</h3>
+  <ul>
+    <li>通信方式・プロトコル：</li>
+    <li>認証方式：</li>
+    <li>データフォーマット：</li>
+    <li>項目定義：</li>
+    <li>エラー処理・リトライ：</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="sec-9">9. データベース設計</h2>
+
+  <h3 id="sec-9-1">9.1 ER図</h3>
+  <!-- GUIDE: 機能実現に必要なテーブルを網羅的に描く。意図的な非正規化は理由を
+       図の直後の本文に残す。 -->
+  <pre class="mermaid">
+erDiagram
+  %% ER 図をここに描く
+  </pre>
+
+  <h3 id="sec-9-2">9.2 テーブル一覧</h3>
+  <table>
+    <caption>本サブシステムのテーブル一覧。行=テーブル（主キー：テーブルID）。物理名列が §9.4 CRUD 図の列見出しになる。</caption>
+    <thead><tr><th>テーブルID</th><th>論理名</th><th>物理名</th><th>概要</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-9-3">9.3 テーブル定義</h3>
+  <!-- GUIDE: テーブルごとに h4 見出し（id は sec-9-3-1, sec-9-3-2, …）を置き、
+       列定義表を添える。 -->
+  <h4 id="sec-9-3-1">9.3.1 （テーブル論理名）（物理名）</h4>
+  <table>
+    <caption>（テーブル論理名）の列定義。行=列。</caption>
+    <thead><tr><th>列名</th><th>物理名</th><th>型</th><th>桁</th><th>NULL</th><th>PK</th><th>FK</th><th>初期値</th><th>備考</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-9-4">9.4 CRUD図</h3>
+  <!-- GUIDE: 列見出しは §9.2 の物理名を必ず使う。T1/T2 のような文書ローカル連番は禁止。
+       操作なしセルは空欄でなく「—」。表が幅に収まらない場合は列名を略さず
+       機能群ごとに表を分割する。 -->
+  <table>
+    <caption>機能×テーブルの CRUD 対応。行=機能の名称（DES-ID）、列=§9.2 テーブル一覧の物理名。</caption>
+    <thead><tr><th>機能 ＼ テーブル</th><th>（テーブル物理名1）</th><th>（テーブル物理名2）</th></tr></thead>
+    <tbody>
+      <tr><td>（機能名） (DES-{{SUBSYSTEM}}-1)</td><td>C</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-9-5">9.5 データ量見積・保存期間</h3>
+</section>
+
+<section>
+  <h2 id="sec-10">10. 非機能設計</h2>
+  <!-- GUIDE: 全体基本設計書（main）を継承し、差分および具体化のみ書く。差分がなくても
+       裸のポインタ参照にせず、継承する方針の要点を 1 文で再掲する
+       （例：「main 側方針（RTO 4 時間・RPO 1 時間）に従う」）。 -->
+
+  <h3 id="sec-10-1">10.1 可用性設計</h3>
+  <ul>
+    <li>冗長化方式：</li>
+    <li>障害時の切替：</li>
+    <li>RTO / RPO：</li>
+  </ul>
+
+  <h3 id="sec-10-2">10.2 性能設計</h3>
+  <ul>
+    <li>性能目標：</li>
+    <li>性能確保方針（キャッシュ、DB設計、負荷分散）：</li>
+  </ul>
+
+  <h3 id="sec-10-3">10.3 セキュリティ設計</h3>
+  <ul>
+    <li>認証・認可：</li>
+    <li>通信暗号化：</li>
+    <li>データ暗号化：</li>
+    <li>監査ログ：</li>
+    <li>脆弱性対策：</li>
+  </ul>
+
+  <h3 id="sec-10-4">10.4 運用・保守設計</h3>
+  <ul>
+    <li>監視項目：</li>
+    <li>バックアップ／リストア：</li>
+    <li>ログ設計：</li>
+    <li>ジョブ運用：</li>
+  </ul>
+
+  <h3 id="sec-10-5">10.5 移行設計</h3>
+  <ul>
+    <li>移行対象データ：</li>
+    <li>移行方式（一括／段階）：</li>
+    <li>移行ツール：</li>
+    <li>リハーサル計画：</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="sec-11">11. インフラ設計</h2>
+
+  <h3 id="sec-11-1">11.1 システム構成（物理 / クラウド）</h3>
+
+  <h3 id="sec-11-2">11.2 ネットワーク構成</h3>
+
+  <h3 id="sec-11-3">11.3 サーバ / サービス一覧</h3>
+  <table>
+    <caption>本サブシステムが使うサーバ・サービスの一覧。行=サーバまたはサービス。</caption>
+    <thead><tr><th>名称</th><th>役割</th><th>スペック / プラン</th><th>台数</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 id="sec-11-4">11.4 ストレージ設計</h3>
+
+  <h3 id="sec-11-5">11.5 ミドルウェア構成</h3>
+</section>
+
+<section>
+  <h2 id="sec-12">12. テスト方針</h2>
+
+  <h3 id="sec-12-0">12.0 テスト戦略 tier (test-strategy)</h3>
+  <!-- GUIDE: 必須。`strict` / `pipeline` / `ui` のいずれか。既定は `strict`。
+       `spec-coexist:implementing-from-spec` と `spec-coexist:revising` が
+       TDD Iron Law の RED 観測単位を決定するために参照する。
+       選定理由は 1〜3 文で明記する。詳細は
+       implementing-from-spec/references/tdd-discipline.md §Test Strategy Tiers -->
+  <ul>
+    <li><strong>test-strategy:</strong> <code>strict</code></li>
+    <li><strong>選定理由:</strong> </li>
+  </ul>
+
+  <h3 id="sec-12-1">12.1 テスト種別</h3>
+  <ul>
+    <li>単体テスト：</li>
+    <li>結合テスト：</li>
+    <li>総合テスト：</li>
+    <li>受入テスト：</li>
+    <li>性能・セキュリティテスト：</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="sec-13">13. 変更対象ファイル一覧</h2>
+  <!-- GUIDE: 必須。本設計が追加・変更を見込むファイル／ディレクトリをすべて列挙する。
+       parallelizing-subsystem-work の独立性判定（他サブシステム・docs/main-* との
+       競合検出）に使用される。 -->
+  <ul>
+    <li></li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="sec-14">14. 課題・リスク</h2>
+  <table>
+    <caption>本サブシステム内で閉じる設計課題の一覧。行=課題（主キー：ID）。</caption>
+    <thead><tr><th>ID</th><th>内容</th><th>影響</th><th>対応方針</th><th>担当</th><th>状況</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section>
+  <h2 id="sec-appendix">付録</h2>
+  <h3 id="sec-appendix-a">A. 参考資料</h3>
+  <h3 id="sec-appendix-b">B. 用語集</h3>
+  <h3 id="sec-appendix-c">C. 画面モックアップ</h3>
+  <h3 id="sec-appendix-d">D. ER図 / 構成図</h3>
+</section>
+
+</main>
+</body>
+</html>

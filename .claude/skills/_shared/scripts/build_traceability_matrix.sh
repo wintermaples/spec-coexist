@@ -51,7 +51,8 @@ info() {
 # ─── Step 1: Collect all REQ-IDs from docs ───
 REQ_IDS_FILE="$(mktemp)"
 if [[ -d "${DOCS_DIR}" ]]; then
-    grep -rhoP 'REQ-[A-Z0-9_]+-[0-9]+' "${DOCS_DIR}" 2>/dev/null \
+    grep -rhoP --exclude-dir=_generated --exclude-dir=_assets \
+        'REQ-[A-Z0-9_]+-[0-9]+' "${DOCS_DIR}" 2>/dev/null \
         | sort -u > "${REQ_IDS_FILE}" || true
 fi
 
@@ -78,8 +79,12 @@ fi
 DES_MAP_FILE="$(mktemp)"
 if [[ -d "${DOCS_DIR}" ]]; then
     # Find design docs and extract DES-ID -> REQ-ID mappings
-    # Match files named *design*.md OR any .md file inside a detail-design/ directory
-    find "${DOCS_DIR}" \( -name '*design*' -o -path '*/detail-design/*' \) -name '*.md' -not -name '*template*' -type f 2>/dev/null | while IFS= read -r design_file; do
+    # Match files named *design* OR files inside a detail-design/ directory,
+    # in either format (.html spec docs, legacy .md)
+    find "${DOCS_DIR}" \( -name '*design*' -o -path '*/detail-design/*' \) \
+        \( -name '*.md' -o -name '*.html' \) \
+        -not -name '*template*' -not -path '*/_generated/*' -not -path '*/_assets/*' \
+        -type f 2>/dev/null | while IFS= read -r design_file; do
         # Extract DES-IDs and nearby REQ-IDs from the same section
         current_des=""
         while IFS= read -r line; do

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "comment": "Machine-readable half of document-readability.md (10 elements + Appendix A). check_readability.py reads this file. Keep values in sync with the normative text. Consuming projects may override via docs/_assets/readability-rules.json.",
+  "banned_phrases": {
+    "comment": "Error-level. Regex, applied per sentence of visible text. Exempt inside the document-purpose section (heading id sec-1-1, or heading text containing 目的 / Purpose).",
+    "ja": [
+      "本章では.{0,40}(説明|述べ|扱う|扱い|定義|示す)",
+      "本節では",
+      "この章では.{0,40}(説明|述べ|扱う|定義|示す)",
+      "次章では",
+      "続いて.{0,20}について述べ",
+      "重要なのは",
+      "が重要である",
+      "に留意されたい",
+      "に他ならない",
+      "と言っても過言ではない",
+      "することが可能(である|です|となる|になる)",
+      "を行うことができ(る|ます)",
+      "^(前述の通り|前述のとおり|上記のように|上記の通り)。$",
+      "^.{0,25}(を以下に示す|は以下の通りである|は次の通りである)。$"
+    ],
+    "en": [
+      "[Ii]t is important to note that",
+      "[Ii]t should be noted that",
+      "plays a (crucial|vital|key) role",
+      "delve into",
+      "dive deep",
+      "[Ll]ast but not least",
+      "[Ii]n conclusion",
+      "^This (section|chapter) (describes|covers|discusses|explains)",
+      "^The following (shows|describes|lists)[^:]*\\.$"
+    ]
+  },
+  "discouraged_phrases": {
+    "comment": "Warning-level (error under --strict). Vague qualifiers that need a concrete condition nearby; a machine cannot judge the condition, so these only warn.",
+    "ja": [
+      "適切に",
+      "適切な",
+      "必要に応じて",
+      "柔軟な",
+      "堅牢な",
+      "包括的",
+      "多角的",
+      "総合的",
+      "網羅的"
+    ],
+    "en": [
+      "comprehensive",
+      "holistic",
+      "robust",
+      "seamless",
+      "flexible",
+      "in order to",
+      "is able to"
+    ]
+  },
+  "id_patterns": [
+    "REQ-[A-Z0-9_]+-[0-9]+",
+    "DES-[A-Z0-9_]+-[0-9]+",
+    "MOD-[0-9]+",
+    "DDR-[A-Z0-9_]+-[0-9]+",
+    "DDR-[0-9]+"
+  ],
+  "thresholds": {
+    "sentence_max_chars_ja": 120,
+    "sentence_max_words_en": 50,
+    "table_cell_max_chars": 120,
+    "table_cell_max_sentences": 1,
+    "max_additive_connectors_per_paragraph": 2,
+    "revision_history_required": true
+  }
+}

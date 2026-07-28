@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>悪い文書（検証用）</title>
+<script type="application/json" id="spec-meta">
+{"id": "bad-doc", "title": "悪い文書", "version": "0.3", "status": "draft"}
+</script>
+</head>
+<body>
+<header>
+  <h1>悪い文書</h1>
+  <section id="revision-history">
+    <h2>改訂履歴</h2>
+    <table class="revision-history">
+      <thead><tr><th>版</th><th>日付</th><th>変更者</th><th>変更内容</th></tr></thead>
+      <tbody><tr><td>0.1</td><td>2026-07-01</td><td>fixture</td><td>初版作成</td></tr></tbody>
+    </table>
+  </section>
+</header>
+<main>
+<section>
+<h2 id="sec-2">2. 機能</h2>
+<p>本章では認証機能を説明する。</p>
+<p>REQ-AUTH-1 に従い実装する。TODO 後で詳細を書く。</p>
+<p>この機能は包括的なログイン管理を実現し、また失敗時には遅延を挿入し、また監査ログに記録し、また管理者へ通知する必要があり、さらにロック解除の手順も定義しなければならず、加えて多要素認証との連携も考慮する必要があるため、実装は認証基盤チームと運用チームが共同で行うものとし、リリース前には負荷試験とペネトレーションテストの両方を実施して結果を記録することが求められる。</p>
+<!-- GUIDE: ここに機能一覧を書く -->
+<table>
+  <caption>機能の一覧。行=機能、列=ID と説明。</caption>
+  <thead><tr><th>REQ-ID</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>REQ-AUTH-1</td><td>ログインの試行回数を管理する。失敗時には遅延を挿入する。監査ログに記録する。管理者へ通知する。ロック解除の手順を定義する。多要素認証との連携を考慮する。負荷試験とペネトレーションテストを実施する。結果を必ず記録として残すこと。</td></tr>
+  </tbody>
+</table>
+</section>
+</main>
+</body>
+</html>

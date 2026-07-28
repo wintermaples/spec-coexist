@@ -38,6 +38,7 @@ The diagram clarifies "**when**," "**who**," "**to whom**," and "**what**" is co
 
 - Name participants by **role** (`User`, `OrderService`, `PaymentGateway`). Avoid implementation names (`OrderServiceImpl`).
 - When using non-English names, add an **alias** like ``participant Order Service as OS`` to keep arrow lines short.
+- Aliases (`OS`, `FE`) are diagram-internal handles. They **MUST NOT** be referenced in body prose; prose refers to the participant's displayed name.
 - Do not mix naming styles (English/native, suffixes) within a single diagram.
 
 ```mermaid

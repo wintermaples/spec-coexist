@@ -9,6 +9,7 @@
 - [Task Tier System](#task-tier-system)
 - [Skills Reference](#skills-reference)
 - [Subsystem Development](#subsystem-development)
+- [Spec Document Format & Readability](#spec-document-format--readability)
 - [Visual Companion](#visual-companion)
 - [Tips](#tips)
 
@@ -122,7 +123,7 @@ Structures unformed ideas and identifies the real problem to solve before requir
 
 #### creating-requirements
 
-Creates a new requirements document — whole-system (`docs/main-requirements.md`) or per subsystem.
+Creates a new requirements document — whole-system (`docs/main-requirements.html`) or per subsystem.
 
 **Trigger examples:**
 - "draft requirements"
@@ -130,6 +131,8 @@ Creates a new requirements document — whole-system (`docs/main-requirements.md
 - "I want to define requirements"
 
 **Guardrail:** Halts if a requirements document already exists; redirects to the revising skill.
+
+**Review:** Every new document passes a mandatory document review, including the linear-reading (通読) perspective.
 
 #### creating-basic-design
 
@@ -154,8 +157,8 @@ Creates a new detailed design document. Centered on Mermaid diagrams to pin down
 **Prerequisite:** A corresponding basic design document must exist.
 
 **Locations:**
-- Whole-system: `docs/main-detail-design/index.md`
-- Subsystem: `docs/subsystems/{id}_{name}/detail-design/index.md`
+- Whole-system: `docs/main-detail-design/index.html`
+- Subsystem: `docs/subsystems/{id}_{name}/detail-design/index.html`
 
 **Guardrail:** Does not overwrite existing detail-design files. Updates go through the `revising` skill.
 
@@ -201,6 +204,8 @@ Handles revision of requirements/design documents AND implementation updates aft
 - "update the code to match the new spec"
 - "reflect the spec change in the implementation"
 
+**Note:** Legacy Markdown specs from v1.x are converted to HTML the next time revising touches them (recipe: `revising/references/md-to-html-conversion.md`).
+
 ---
 
 ### Debugging
@@ -238,7 +243,7 @@ A hard gate that requires fresh verification evidence (test runs, build checks) 
 
 #### code-review-loop
 
-Handles the full review cycle: request review, receive feedback, verify fixes.
+Handles the full review cycle: request review, receive feedback, verify fixes. Document diffs get a mandatory linear-reading (通読) perspective: reviews include a `Readability (通読)` section, and readability defects that block linear reading are Important severity.
 
 **Trigger examples:**
 - "review this change"
@@ -292,21 +297,22 @@ For larger projects, functionality can be split into subsystems.
 
 ```
 docs/
-├── main-requirements.md           ← Whole-system requirements
-├── main-basic-design.md           ← Whole-system basic design
+├── _assets/                       ← Shared assets (spec.css / spec.js)
+├── main-requirements.html         ← Whole-system requirements
+├── main-basic-design.html         ← Whole-system basic design
 ├── main-detail-design/            ← (optional) Whole-system detail design
-│   └── index.md
+│   └── index.html
 └── subsystems/
     ├── 01_auth/
-    │   ├── auth-requirements.md
-    │   ├── auth-design.md
+    │   ├── auth-requirements.html
+    │   ├── auth-design.html
     │   └── detail-design/         ← (optional) Subsystem detail design
-    │       └── index.md
+    │       └── index.html
     ├── 02_api/
-    │   ├── api-requirements.md
-    │   ├── api-design.md
+    │   ├── api-requirements.html
+    │   ├── api-design.html
     │   └── detail-design/         ← (optional)
-    │       └── index.md
+    │       └── index.html
     └── ...
 ```
 
@@ -316,6 +322,29 @@ docs/
 2. Create requirements and basic design per subsystem
 3. Use `parallelizing-subsystem-work` for parallel implementation
 4. Use `finishing-subsystem-work` to integrate
+
+---
+
+## Spec Document Format & Readability
+
+### HTML spec documents
+
+Requirements, basic design, and detail design documents are generated as `.html` files and read in a local browser. Non-spec documents — questionnaires, evidence, README, generated reports — remain Markdown.
+
+- Metadata (id / title / version / status, ...) lives in a `<script type="application/json" id="spec-meta">` block in the HTML head.
+- Each spec references the shared assets `docs/_assets/spec.css` / `docs/_assets/spec.js`, installed by `_shared/scripts/ensure_doc_assets.sh`.
+- spec.js renders metadata badges, a table of contents, and Mermaid diagrams with pan/zoom in the browser.
+- Legacy Markdown specs in existing projects are converted to HTML the next time `revising` touches them.
+
+### Readability framework (10 elements)
+
+Prose quality is defined by a 10-element readability framework (`_shared/references/document-readability.md`). v2.0.0 adds linear readability (通読性), self-containment, and human/machine channel separation to the original lookup-oriented elements.
+
+Key rules:
+
+- IDs in prose use the name-first form 名称（ID）; bare IDs are allowed only in key columns, traceability tables, anchors, and metadata (`_shared/references/id-conventions.md`).
+- Inapplicable template sections below chapter level (H3+) go into a consolidated out-of-scope list (対象外一覧) table in §1 of each spec. A whole inapplicable chapter (H2) keeps its heading plus a one-line "not applicable".
+- The machine checker `check_readability.sh --root docs --strict` detects bare IDs, banned boilerplate, over-long sentences, and surviving placeholders. It runs at the verification gate and in CI.
 
 ---
 
@@ -349,7 +378,7 @@ cp .claude/skills/_utils/github-workflows/spec-coexist.yml .github/workflows/
 
 | File | What it checks |
 | --- | --- |
-| `spec-coexist.yml` | Tier detection, evidence schema validation, evidence completeness, REQ-ID traceability, document link integrity |
+| `spec-coexist.yml` | Tier detection, evidence schema validation, evidence completeness, REQ-ID traceability, link integrity (`.md` / `.html`), readability check |
 
 > **Note**: This workflow validates artifacts generated by the skills (`docs/`, `.spec-coexist/evidence/`, etc.) — it is NOT a CI for the skills themselves.
 

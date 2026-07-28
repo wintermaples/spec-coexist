@@ -1,0 +1,156 @@
+/* spec-coexist assets v2.0.0 */
+/* Shared stylesheet for spec-coexist HTML spec documents.
+   Minimal decoration by design: layout, legibility, and diagram chrome only.
+   Works from file:// with no network access. */
+
+:root {
+  --fg: #1c1e21;
+  --fg-muted: #5a6270;
+  --border: #d0d5dc;
+  --bg: #ffffff;
+  --bg-subtle: #f5f7f9;
+  --accent: #205493;
+  --badge-draft: #b7791f;
+  --badge-active: #2f855a;
+  --badge-retired: #718096;
+}
+
+html {
+  font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo,
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+  line-height: 1.75;
+  font-size: 16px;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 60rem;
+  padding: 2rem 1.5rem 6rem;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.4;
+  margin: 2em 0 0.6em;
+}
+h1 { font-size: 1.7rem; margin-top: 0.5em; }
+h2 { font-size: 1.35rem; border-bottom: 2px solid var(--border); padding-bottom: 0.25em; }
+h3 { font-size: 1.15rem; }
+h4 { font-size: 1rem; }
+
+p { margin: 0.8em 0; }
+
+a { color: var(--accent); }
+
+code, pre {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Noto Sans Mono CJK JP", monospace;
+  font-size: 0.92em;
+  background: var(--bg-subtle);
+}
+pre {
+  padding: 0.8em 1em;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+/* Tables — for scanning, not reading */
+table {
+  border-collapse: collapse;
+  margin: 1em 0;
+  width: 100%;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.35em 0.7em;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--bg-subtle); font-weight: 600; }
+
+caption, figcaption {
+  caption-side: top;
+  text-align: left;
+  color: var(--fg-muted);
+  font-size: 0.92em;
+  padding-bottom: 0.3em;
+}
+
+/* Header metadata */
+header .meta-badges { margin: 0.4em 0 1em; }
+header .meta-badges .badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.1em 0.75em;
+  margin-right: 0.5em;
+  font-size: 0.82em;
+  color: #fff;
+  background: var(--badge-retired);
+}
+header .meta-badges .badge-status-draft { background: var(--badge-draft); }
+header .meta-badges .badge-status-active { background: var(--badge-active); }
+header .meta-badges .badge-status-deprecated,
+header .meta-badges .badge-status-superseded { background: var(--badge-retired); }
+
+.spec-meta-error {
+  background: #c53030;
+  color: #fff;
+  padding: 0.5em 1em;
+  border-radius: 4px;
+  margin: 0.5em 0;
+}
+
+table.doc-meta, table.revision-history { width: auto; min-width: 50%; }
+
+/* Table of contents */
+nav#toc {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.8em 1.2em;
+  margin: 1.5em 0;
+  font-size: 0.95em;
+}
+nav#toc ul { margin: 0.2em 0; padding-left: 1.2em; list-style: none; }
+nav#toc a { text-decoration: none; }
+nav#toc a:hover { text-decoration: underline; }
+
+/* Mermaid diagrams */
+.diagram-viewport {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  margin: 1em 0;
+  background: var(--bg);
+  touch-action: none;
+}
+.diagram-viewport svg { cursor: grab; display: block; }
+.diagram-viewport.dragging svg { cursor: grabbing; }
+.diagram-viewport .diagram-reset {
+  position: absolute;
+  top: 0.4em;
+  right: 0.4em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg-muted);
+  cursor: pointer;
+  padding: 0.1em 0.5em;
+  font-size: 0.9em;
+}
+pre.mermaid-offline::after {
+  content: "図はオンライン時に描画されます（上はソース）";
+  display: block;
+  color: var(--fg-muted);
+  font-size: 0.85em;
+  margin-top: 0.5em;
+}
+
+@media print {
+  body { max-width: none; padding: 0; }
+  nav#toc, .diagram-viewport .diagram-reset, header .meta-badges { display: none; }
+  table, pre { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}

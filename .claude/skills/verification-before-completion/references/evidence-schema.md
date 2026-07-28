@@ -37,7 +37,7 @@ review_ref: docs/reviews/03_payment-2026-04-08.md   # optional
 
 1. **`# Verification Evidence — <subject>`** — top-level heading.
 2. **Mode / Result** — bulleted restatement, so grepping works without a YAML parser.
-3. **Proof command / observation** — the exact command line that was executed, in a fenced code block. For `document` mode, the observation sentence (e.g. `"reviewed docs/main-basic-design.md §4, confirmed all SHOULD items addressed"`).
+3. **Proof command / observation** — the exact command line that was executed, in a fenced code block. For `document` mode, the observation sentence (e.g. `"reviewed docs/main-basic-design.html §4, confirmed all SHOULD items addressed"`).
 4. **Review outcome reference** — only if provided.
 5. **Trailing attribution line** — identifies the generating script and this schema.
 

@@ -40,9 +40,10 @@ The mode is detected from the user's request.
 2. Read documents. Resolve locale per `../_shared/templates/README.md`.
 3. Brainstorm per `references/brainstorming-flow.md`.
 4. Decide scope — if multiple layers (requirements / basic design / detail design) are affected, update them in lockstep.
-5. Apply targeted edits. Bump `version`. Follow `../_shared/references/doc-lifecycle.md`. The revised text **SHOULD** satisfy the 7 readability elements in `../_shared/references/document-readability.md`.
-6. Run `../_shared/scripts/check_doc_links.sh --root docs --strict`.
-7. Pass `spec-coexist:verification-before-completion` (document mode).
+5. **Convert if legacy** — if any target document is `.md`, convert it to HTML per `references/md-to-html-conversion.md` *before* applying the revision, in the same commit.
+6. Apply targeted edits. Bump `version` in spec-meta **and** add the matching 改訂履歴 row. Follow `../_shared/references/doc-lifecycle.md`. The revised text **SHOULD** satisfy the 10 readability elements in `../_shared/references/document-readability.md`; IDs in prose use name-first form.
+7. Run `../_shared/scripts/check_doc_links.sh --root docs --strict` and `../_shared/scripts/check_readability.sh --root docs --strict`.
+8. Pass `spec-coexist:verification-before-completion` (document mode).
 
 ## Implementation Mode Procedure
 
@@ -77,9 +78,10 @@ flowchart TD
 
 - `references/brainstorming-flow.md` — one-question-per-message rules
 - `references/lockstep-constraints.md` — document existence, lockstep rule, verification gate
+- `references/md-to-html-conversion.md` — deterministic recipe for converting legacy `.md` specs
 - `references/hard-constraints.md` — implementation mode halt conditions, TDD Iron Law
 - `references/mandatory-code-review.md` — review protocol for implementation mode
-- `../_shared/references/document-readability.md` — 7-element readability framework the revised documents SHOULD satisfy
+- `../_shared/references/document-readability.md` — 10-element readability framework the revised documents SHOULD satisfy
 - `../_shared/references/visual-companion.md` — Visual Companion launch protocol
 
 ## Scripts

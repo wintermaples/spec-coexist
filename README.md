@@ -12,9 +12,9 @@ Claude Code 向けの **仕様駆動開発 (spec-driven development) スキル�
 | --- | --- |
 | `spec-coexist-router` | タスクティアの自動判定 (T0–T3) と適切なスキルへのルーティング |
 | `exploring-problem-space` | まだ要件にできないアイデアや課題の整理・問題定義 |
-| `creating-requirements` | 新規の要件定義書 (`docs/main-requirements.md` またはサブシステム単位) を作成 |
-| `creating-basic-design` | 新規の基本設計書 (`docs/main-basic-design.md` またはサブシステム単位) を作成 |
-| `creating-detail-design` | 新規の詳細設計書 (`detail-design/index.md` + モジュール別ファイル) を作成。Mermaid 図で振る舞い・契約を定義し実装ブレを防ぐ |
+| `creating-requirements` | 新規の要件定義書 (`docs/main-requirements.html` またはサブシステム単位) を作成 |
+| `creating-basic-design` | 新規の基本設計書 (`docs/main-basic-design.html` またはサブシステム単位) を作成 |
+| `creating-detail-design` | 新規の詳細設計書 (`detail-design/index.html` + モジュール別ファイル) を作成。Mermaid 図で振る舞い・契約を定義し実装ブレを防ぐ |
 | `implementing-from-spec` | 既存の要件定義 + 基本設計に沿ってコードを TDD で実装 (詳細設計がある場合は追加入力として参照) |
 | `fast-path` | T0/T1 タスク (typo 修正、単関数追加等) を仕様文書なしで最短完了 |
 | `revising` | 要件定義 / 基本設計の改訂、および仕様変更の実装反映を統合的に処理 |
@@ -33,6 +33,8 @@ Claude Code 向けの **仕様駆動開発 (spec-driven development) スキル�
 | `parallelizing-subsystem-work` | git worktree による複数サブシステムの並列実装 |
 
 各スキルは「既存ドキュメントを上書きしない」「改訂時は専用スキルを呼ぶ」といったガードレールを備えており、意図しない破壊的変更を防ぎます。要件定義・基本設計の対話を視覚的に進めるための **Visual Companion** (標準ライブラリだけで動く軽量 HTTP サーバ) も同梱しています。
+
+v2.0.0 から、仕様書 (要件定義・基本設計・詳細設計) は HTML 形式で生成され、ローカルブラウザで閲覧します。共有アセット (`docs/_assets/spec.css` / `spec.js`) がメタデータバッジ・目次・Mermaid 図 (パン/ズーム付き) を描画します。文章品質は 10 要素の可読性フレームワークで定義され、機械チェッカー (`check_readability.sh`) と通読観点の文書レビューで担保されます。既存の Markdown 仕様書は、`revising` が次に触れた時点で HTML へ変換されます。
 
 > 各スキルの詳細な使い方は [`.claude/skills/_docs/README.md`](.claude/skills/_docs/README.md) (日本語) / [`.claude/skills/_docs/README.en.md`](.claude/skills/_docs/README.en.md) (English) を参照してください。
 
@@ -161,7 +163,7 @@ contents:
 ```json
 {
   "name": "spec-coexist",
-  "version": "1.4.0",
+  "version": "2.0.0",
   ...
 }
 ```
@@ -188,7 +190,7 @@ claude plugin install spec-coexist --scope user
 
 | ファイル | 検証内容 |
 | --- | --- |
-| `spec-coexist.yml` | ティア自動判定、エビデンススキーマ検証、エビデンス完全性チェック、REQ-ID トレーサビリティ、ドキュメントリンク整合性 |
+| `spec-coexist.yml` | ティア自動判定、エビデンススキーマ検証、エビデンス完全性チェック、REQ-ID トレーサビリティ、リンク整合性 (`.md` / `.html`)、可読性チェック |
 
 ### 導入方法
 
