@@ -20,8 +20,8 @@ You are implementing subsystem "{subsystem-id}" in an isolated git worktree.
 ## Context
 - Worktree path: ../worktrees/{subsystem-id}
 - Branch: parallel/{subsystem-id}
-- Requirements: docs/subsystems/{subsystem-id}/{name}-requirements.md
-- Design: docs/subsystems/{subsystem-id}/{name}-design.md
+- Requirements: docs/subsystems/{subsystem-id}/{name}-requirements.html
+- Design: docs/subsystems/{subsystem-id}/{name}-design.html
 
 ## Task
 1. cd to the worktree path above.

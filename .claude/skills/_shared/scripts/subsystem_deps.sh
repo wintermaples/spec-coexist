@@ -7,11 +7,12 @@
 #
 # Also prints self-edges of the form:
 #   {qualified-from-id}\tMAIN
-# whenever a subsystem's design mentions a shared docs/main-*.md file.
+# whenever a subsystem's design mentions a shared docs/main-* document.
 #
-# A subsystem's dependencies are read from its *-design.md frontmatter or body
-# via lines of the form:
-#   Depends-on: {other-id}[, {other-id}...]
+# A subsystem's dependencies are read from its design document (*-design.html,
+# or legacy *-design.md) via:
+#   - lines of the form "Depends-on: {other-id}[, {other-id}...]", and
+#   - the "depends_on" list in the spec-meta JSON block (HTML docs).
 #
 # Exit 0 always if docs/subsystems/ exists, else 2.
 
@@ -38,23 +39,44 @@ find "${ROOT}/docs" -type d -name "subsystems" | while IFS= read -r subs_dir; do
     rel_path="${rel_path%/}"
     qid="$("${HERE}/qualify_subsystem_id.sh" "${rel_path}")"
 
-    design="$(ls "${dir}"*-design.md 2>/dev/null | head -n1 || true)"
+    # Prefer the HTML spec doc; fall back to legacy Markdown.
+    design="$(ls "${dir}"*-design.html "${dir}"*-design.md 2>/dev/null | head -n1 || true)"
     [[ -z "${design}" ]] && continue
 
-    # Depends-on line(s)
+    # Depends-on line(s) — works for Markdown lines and for HTML like
+    # "<p>Depends-on: 001_x, 002_y</p>" (the (^|>) anchor skips the open tag).
     while IFS= read -r line; do
-      # strip "Depends-on:" prefix, split on commas, trim
       deps="${line#*:}"
+      deps="${deps%%<*}"   # drop any trailing HTML close tag
       IFS=',' read -ra parts <<<"${deps}"
       for p in "${parts[@]}"; do
         dep="$(echo "${p}" | tr -d '[:space:]')"
         [[ -z "${dep}" ]] && continue
         printf '%s\t%s\n' "${qid}" "${dep}"
       done
-    done < <(grep -E '^[[:space:]]*Depends-on:' "${design}" || true)
+    done < <(grep -E '(^|>)[[:space:]]*Depends-on:' "${design}" || true)
 
-    # main-* references
-    if grep -Eq '(docs/)?main-[a-z-]+\.md' "${design}"; then
+    # depends_on list in the spec-meta JSON block (HTML only)
+    if [[ "${design}" == *.html ]]; then
+      while IFS= read -r dep; do
+        [[ -z "${dep}" ]] && continue
+        printf '%s\t%s\n' "${qid}" "${dep}"
+      done < <(python3 - "${design}" <<'PY'
+import json, re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r"<script[^>]*id=[\"']spec-meta[\"'][^>]*>(.*?)</script>", text, re.S)
+if m:
+    try:
+        for d in json.loads(m.group(1)).get("depends_on", []) or []:
+            print(d)
+    except (json.JSONDecodeError, AttributeError):
+        pass
+PY
+)
+    fi
+
+    # main-* references (either format)
+    if grep -Eq '(docs/)?main-[a-z-]+\.(md|html)' "${design}"; then
       printf '%s\tMAIN\n' "${qid}"
     fi
   done

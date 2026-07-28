@@ -2,9 +2,9 @@
 
 ## Whole-system
 
-Target: `docs/main-requirements.md`
+Target: `docs/main-requirements.html`
 
-1. Run `check_doc_exists.sh docs/main-requirements.md`.
+1. Run `check_doc_exists.sh docs/main-requirements.html` (also check the legacy `docs/main-requirements.md`).
 2. If the file exists **and has non-trivial content**, halt (see `constraints.md` §1).
 3. If the file does not exist, create an empty placeholder so subsequent steps have a stable target.
 
@@ -26,8 +26,8 @@ Subsystems may be **top-level** (directly under `docs/subsystems/`) or **nested*
 
 The `{{EXTENDS_PATH}}` placeholder in the subsystem-requirements template **MUST** be resolved as follows:
 
-- **Top-level subsystem** (parent is `docs`): `../../main-requirements.md`
-- **Child subsystem** (parent is another subsystem): relative path to the parent subsystem's requirements document. For example, if the child is at `docs/subsystems/001_common/subsystems/001_notification/`, the `extends` path is `../../common-requirements.md` (pointing to `docs/subsystems/001_common/common-requirements.md`).
+- **Top-level subsystem** (parent is `docs`): `../../main-requirements.html`
+- **Child subsystem** (parent is another subsystem): relative path to the parent subsystem's requirements document. For example, if the child is at `docs/subsystems/001_common/subsystems/001_notification/`, the `extends` path is `../../common-requirements.html` (pointing to `docs/subsystems/001_common/common-requirements.html`).
 
 The `extends` chain forms a hierarchy: child → parent → ... → main.
 
@@ -35,7 +35,7 @@ The `extends` chain forms a hierarchy: child → parent → ... → main.
 
 | Scenario | Command | Resulting target |
 | --- | --- | --- |
-| New whole-system doc | *(no script needed)* | `docs/main-requirements.md` |
-| New subsystem "billing" | `ensure_subsystem_dir.sh billing` → `docs/subsystems/001_billing/` | `docs/subsystems/001_billing/billing-requirements.md` |
-| Existing subsystem id 003 "auth" | *(pick from list)* | `docs/subsystems/003_auth/auth-requirements.md` |
-| New child "notification" under "common-platform" | `ensure_subsystem_dir.sh notification docs/subsystems/001_common-platform` → `docs/subsystems/001_common-platform/subsystems/001_notification/` | `docs/subsystems/001_common-platform/subsystems/001_notification/notification-requirements.md` |
+| New whole-system doc | *(no script needed)* | `docs/main-requirements.html` |
+| New subsystem "billing" | `ensure_subsystem_dir.sh billing` → `docs/subsystems/001_billing/` | `docs/subsystems/001_billing/billing-requirements.html` |
+| Existing subsystem id 003 "auth" | *(pick from list)* | `docs/subsystems/003_auth/auth-requirements.html` |
+| New child "notification" under "common-platform" | `ensure_subsystem_dir.sh notification docs/subsystems/001_common-platform` → `docs/subsystems/001_common-platform/subsystems/001_notification/` | `docs/subsystems/001_common-platform/subsystems/001_notification/notification-requirements.html` |

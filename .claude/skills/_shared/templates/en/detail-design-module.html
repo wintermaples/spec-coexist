@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detailed Design — {{MODULE_NAME}}</title>
+<!-- GUIDE: This document lives at
+     docs/subsystems/{id}_{name}/detail-design/{module}.html, three levels
+     below docs/, hence three "../" pairs. A nested subsystem
+     (subsystems/.../subsystems/...) adds one more "../" pair per extra level. -->
+<link rel="stylesheet" href="../../../_assets/spec.css">
+<script defer src="../../../_assets/spec.js"></script>
+<script type="application/json" id="spec-meta">
+{
+  "id": "{{SUBSYSTEM_ID}}_{{MODULE_ID}}",
+  "title": "Detailed Design — {{MODULE_NAME}}",
+  "version": "0.1",
+  "status": "draft",
+  "extends": ["./index.html"],
+  "related": []
+}
+</script>
+<!-- GUIDE: Metadata schema: .claude/skills/_shared/references/doc-reference-syntax.md
+     Lifecycle rules:   .claude/skills/_shared/references/doc-lifecycle.md
+     Prose quality:     .claude/skills/_shared/references/document-readability.md
+       (10 elements; Appendix A bans zero-information phrases; elements 8-10
+       govern linear reading, self-containment, and machine channels.)
+     ID references in prose use name-first form "name (ID)" per
+     .claude/skills/_shared/references/id-conventions.md, section
+     "Referencing IDs in prose".
+
+     NOTATION POLICY:
+     - Mermaid diagrams are PRIMARY. Code only when Mermaid cannot prevent
+       implementation drift. Annotate code with why.
+     - Specify behavior and contracts, not implementation.
+
+     N/A POLICY: Module files have no out-of-scope list. An optional section
+     that does not apply (2.3 State transitions, 5.2 Recovery flow) keeps its
+     heading with the single inline line "Not applicable - reason: ...".
+     Generated documents MUST NOT contain any surviving GUIDE comment. -->
+</head>
+<body>
+<header>
+  <h1>Detailed Design — {{MODULE_NAME}}</h1>
+  <!-- GUIDE: Version and status are rendered as badges by spec.js from
+       spec-meta - do not repeat them in this table. -->
+  <table class="doc-meta">
+    <tr><th>Module ID</th><td>{{MODULE_ID}}</td></tr>
+    <tr><th>Module name</th><td>{{MODULE_NAME}}</td></tr>
+    <tr><th>Related function IDs</th><td></td></tr>
+    <tr><th>Related DES-IDs</th><td></td></tr>
+  </table>
+  <section id="revision-history">
+    <h2>Revision History</h2>
+    <table class="revision-history">
+      <thead><tr><th>Version</th><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>0.1</td><td>YYYY-MM-DD</td><td></td><td>Initial draft</td></tr>
+      </tbody>
+    </table>
+  </section>
+</header>
+<nav id="toc"><!-- populated by spec.js from h2/h3 --></nav>
+<main>
+
+<section>
+<h2 id="sec-0">0. Prerequisites and terms</h2>
+<p>This module is one entry in the module index (<a href="./index.html#sec-2">Detailed Design — {{SUBSYSTEM_NAME}}, section 2 Module Decomposition</a>), which assigns each module of the subsystem its responsibility and dependencies.</p>
+<p>Externally defined symbols, IDs, and terms used by this file — name and one-sentence gist so the file reads standalone:</p>
+<!-- GUIDE: List EVERY externally defined ID, symbol, and term this file
+     uses (readability element 9, self-containment). The acceptance test: a
+     reviewer can read this file top to bottom without opening the parent
+     document. If the file uses no external symbols, replace the table with
+     the single line "No externally defined symbols." -->
+<table>
+  <thead><tr><th>Symbol/ID</th><th>Name</th><th>Gist (1 sentence)</th><th>Defined in</th></tr></thead>
+  <tbody>
+    <tr><td></td><td></td><td></td><td><a href="../{{SUBSYSTEM_NAME}}-design.html">Basic Design — {{SUBSYSTEM_NAME}}</a></td></tr>
+  </tbody>
+</table>
+</section>
+
+<section>
+<h2 id="sec-1">1. Responsibility and Boundary</h2>
+
+<h3 id="sec-1-1">1.1 What this module does</h3>
+<!-- GUIDE: 1-3 sentences. -->
+
+<h3 id="sec-1-2">1.2 What this module does NOT do</h3>
+<!-- GUIDE: Clarify the boundary against adjacent modules, naming them. -->
+</section>
+
+<section>
+<h2 id="sec-2">2. Behavior Design</h2>
+
+<h3 id="sec-2-1">2.1 Main sequence</h3>
+<!-- GUIDE: Replace with the module's main success sequence and precede the
+     diagram with a one-line caption stating what it shows. -->
+<pre class="mermaid">
+sequenceDiagram
+    participant Caller
+    participant Module
+    participant Dep as Dependency
+    Caller->>Module: Request
+    Module->>Dep: Delegate
+    Dep-->>Module: Result
+    Module-->>Caller: Response
+</pre>
+
+<h3 id="sec-2-2">2.2 Alternative / error sequences</h3>
+<!-- GUIDE: Replace with the actual alternative and error sequences, one
+     captioned diagram per flow. -->
+<pre class="mermaid">
+sequenceDiagram
+    participant Caller
+    participant Module
+    Caller->>Module: Invalid request
+    Module-->>Caller: Error response
+</pre>
+
+<h3 id="sec-2-3">2.3 State transitions</h3>
+<!-- GUIDE: Define with stateDiagram-v2, or keep this heading and write the
+     single line "Not applicable - reason: ...". -->
+</section>
+
+<section>
+<h2 id="sec-3">3. Interface Definition</h2>
+
+<h3 id="sec-3-1">3.1 Inputs</h3>
+<p>Input fields accepted by this module, keyed by field name, with type and validation constraints.</p>
+<table>
+  <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Constraints</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+<h3 id="sec-3-2">3.2 Outputs</h3>
+<p>Output fields produced by this module, keyed by field name, with the condition under which each is returned.</p>
+<table>
+  <thead><tr><th>Field</th><th>Type</th><th>Condition</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+<h3 id="sec-3-3">3.3 Data contracts</h3>
+<!-- GUIDE: Replace with the actual input/output data contracts and precede
+     the diagram with a one-line caption stating what it shows. -->
+<pre class="mermaid">
+classDiagram
+    class InputDTO {
+        +String field1
+        +int field2
+    }
+    class OutputDTO {
+        +String result
+        +String errorCode
+    }
+</pre>
+</section>
+
+<section>
+<h2 id="sec-4">4. Processing Flow</h2>
+
+<h3 id="sec-4-1">4.1 Main processing flow</h3>
+<!-- GUIDE: Replace with the actual processing flow and precede the diagram
+     with a one-line caption stating what it shows. -->
+<pre class="mermaid">
+flowchart TD
+    Start([Receive input]) --> Validate{Validate input}
+    Validate -- NG --> Error[Error response]
+    Validate -- OK --> Process[Business logic]
+    Process --> Output[Return result]
+    Output --> End([End])
+</pre>
+
+<h3 id="sec-4-2">4.2 Decision logic</h3>
+<!-- GUIDE: Use a decision table for complex branching. Action cells MUST be
+     named actions that are meaningful on their own, as in the skeleton rows
+     below. Table-local symbols (single letters, numbered cases) are
+     prohibited - see document-readability.md element 5. -->
+<p>Decision table for this module's branching: each row maps one combination of conditions to the action taken.</p>
+<table>
+  <thead><tr><th>Condition 1</th><th>Condition 2</th><th>Condition 3</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td>Y</td><td>Y</td><td>-</td><td>Approve immediately</td></tr>
+    <tr><td>Y</td><td>N</td><td>Y</td><td>Route to additional review</td></tr>
+    <tr><td>N</td><td>-</td><td>-</td><td>Reject with response</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section>
+<h2 id="sec-5">5. Error Handling</h2>
+
+<h3 id="sec-5-1">5.1 Error classification</h3>
+<p>Errors this module can raise, keyed by error code, with trigger condition and response.</p>
+<table>
+  <thead><tr><th>Error code</th><th>Type</th><th>Trigger condition</th><th>Response</th><th>Notification</th></tr></thead>
+  <tbody>
+    <tr><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+<h3 id="sec-5-2">5.2 Recovery flow</h3>
+<!-- GUIDE: Define with a flowchart, or keep this heading and write the
+     single line "Not applicable - reason: ...". -->
+</section>
+
+<section>
+<h2 id="sec-6">6. Dependencies</h2>
+<p>External components this module calls, keyed by dependency name, with the invocation method and the behavior when the dependency fails.</p>
+<table>
+  <thead><tr><th>Dependency</th><th>Method</th><th>Behavior on failure</th></tr></thead>
+  <tbody>
+    <tr><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</section>
+
+</main>
+</body>
+</html>

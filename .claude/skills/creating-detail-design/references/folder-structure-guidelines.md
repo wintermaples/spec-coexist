@@ -8,36 +8,36 @@ Detailed design documents are organized as a **folder of multiple files** rather
 
 ```
 docs/main-detail-design/
-├── index.md              # Overview, module index, cross-cutting concerns
-├── {module-name}.md       # Per-module detailed design (one file per module)
-├── {module-name-2}.md
-└── shared-patterns.md     # Optional: cross-cutting patterns used by multiple modules
+├── index.html             # Overview, module index, cross-cutting concerns
+├── {module-name}.html     # Per-module detailed design (one file per module)
+├── {module-name-2}.html
+└── shared-patterns.html   # Optional: cross-cutting patterns used by multiple modules
 ```
 
 ### Subsystem
 
 ```
 docs/subsystems/{id}_{name}/detail-design/
-├── index.md              # Overview, module index, cross-cutting concerns
-├── {module-name}.md       # Per-module detailed design
-├── {module-name-2}.md
-└── shared-patterns.md     # Optional
+├── index.html             # Overview, module index, cross-cutting concerns
+├── {module-name}.html     # Per-module detailed design
+├── {module-name-2}.html
+└── shared-patterns.html   # Optional
 ```
 
 ### Nested Subsystem
 
 ```
 docs/subsystems/{parent_id}_{parent}/subsystems/{id}_{name}/detail-design/
-├── index.md
-├── {module-name}.md
+├── index.html
+├── {module-name}.html
 └── ...
 ```
 
 ## Naming Rules
 
-- **index.md** — always the entry point. Contains the module index table and cross-cutting concerns.
-- **Module files** — named after the module in kebab-case: `user-authentication.md`, `payment-processing.md`, `data-export.md`.
-- **shared-patterns.md** — optional, for patterns referenced by ≥2 module files. Only create if actual sharing exists; do not speculatively create.
+- **index.html** — always the entry point. Contains the module index table and cross-cutting concerns.
+- **Module files** — named after the module in kebab-case: `user-authentication.html`, `payment-processing.html`, `data-export.html`.
+- **shared-patterns.html** — optional, for patterns referenced by ≥2 module files. Only create if actual sharing exists; do not speculatively create.
 
 ## How to Determine Modules
 
@@ -50,10 +50,10 @@ Extract modules from the basic design's functional decomposition:
 
 ## When a Single File is Acceptable
 
-If the subsystem is small (≤3 functions, ≤1 screen, no batch processing), the entire detailed design **MAY** be written in a single `index.md` with inline module sections instead of separate files. The folder structure is still used (a `detail-design/` directory with `index.md`), but no separate module files are needed.
+If the subsystem is small (≤3 functions, ≤1 screen, no batch processing), the entire detailed design **MAY** be written in a single `index.html` with inline module sections instead of separate files. The folder structure is still used (a `detail-design/` directory with `index.html`), but no separate module files are needed.
 
 ## Cross-References
 
-- `index.md` **MUST** link to every module file in its module index table.
-- Module files **SHOULD** link back to `index.md` and to related module files when describing inter-module interactions.
-- All links use relative Markdown paths per `_shared/references/doc-reference-syntax.md`.
+- `index.html` **MUST** link to every module file in its module index table.
+- Module files **SHOULD** link back to `index.html` and to related module files when describing inter-module interactions.
+- All links use relative paths per `_shared/references/doc-reference-syntax.md`.

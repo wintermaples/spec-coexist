@@ -9,6 +9,7 @@
 - [タスクティアシステム](#タスクティアシステム)
 - [スキル一覧と使い方](#スキル一覧と使い方)
 - [サブシステム開発](#サブシステム開発)
+- [仕様書フォーマットと可読性](#仕様書フォーマットと可読性)
 - [Visual Companion](#visual-companion)
 - [Tips](#tips)
 
@@ -122,7 +123,7 @@ exploring  creating   creating    creating        impl.   code    finishing
 
 #### creating-requirements
 
-要件定義書を新規作成します。全体要件 (`docs/main-requirements.md`) またはサブシステム単位で作成できます。
+要件定義書を新規作成します。全体要件 (`docs/main-requirements.html`) またはサブシステム単位で作成できます。
 
 **トリガー例:**
 - 「要件定義を作る」
@@ -130,6 +131,8 @@ exploring  creating   creating    creating        impl.   code    finishing
 - 「新しい要件をまとめたい」
 
 **ガードレール:** 既存の要件定義書がある場合は停止し、`revising` スキルへ誘導します。
+
+**レビュー:** 作成した文書は、通読観点を含む文書レビューを必ず通過します。
 
 #### creating-basic-design
 
@@ -155,8 +158,8 @@ exploring  creating   creating    creating        impl.   code    finishing
 **前提条件:** 対応する基本設計書が存在すること。
 
 **配置:**
-- 全体: `docs/main-detail-design/index.md`
-- サブシステム: `docs/subsystems/{id}_{name}/detail-design/index.md`
+- 全体: `docs/main-detail-design/index.html`
+- サブシステム: `docs/subsystems/{id}_{name}/detail-design/index.html`
 
 **ガードレール:** 既存の詳細設計書を上書きしません。更新は `revising` スキル経由で行ってください。
 
@@ -203,6 +206,8 @@ T0/T1 の軽量タスク専用。仕様文書を要求せず、最短経路で�
 - 「update the code to match the new spec」
 - 「実装を直したい」
 
+**補足:** v1 系で作成した Markdown 仕様書は、revising が次に触れた時点で HTML 形式へ変換されます (手順: `revising/references/md-to-html-conversion.md`)。
+
 ---
 
 ### デバッグ
@@ -240,7 +245,7 @@ TDD の鉄則 (失敗するテスト先行) を強制するサブスキル。プ
 
 #### code-review-loop
 
-コードレビューの依頼・フィードバック受領・修正を 1 つのループで処理します。
+コードレビューの依頼・フィードバック受領・修正を 1 つのループで処理します。文書差分のレビューには通読観点が必須で、レビュー結果は `Readability (通読)` セクションを含みます。通読を妨げる可読性欠陥は Important 重要度として扱われます。
 
 **トリガー例:**
 - 「コードレビューして」
@@ -296,21 +301,22 @@ TDD の鉄則 (失敗するテスト先行) を強制するサブスキル。プ
 
 ```
 docs/
-├── main-requirements.md           ← 全体要件
-├── main-basic-design.md           ← 全体基本設計
+├── _assets/                       ← 共有アセット (spec.css / spec.js)
+├── main-requirements.html         ← 全体要件
+├── main-basic-design.html         ← 全体基本設計
 ├── main-detail-design/            ← (任意) 全体詳細設計
-│   └── index.md
+│   └── index.html
 └── subsystems/
     ├── 01_auth/
-    │   ├── auth-requirements.md
-    │   ├── auth-design.md
+    │   ├── auth-requirements.html
+    │   ├── auth-design.html
     │   └── detail-design/         ← (任意) サブシステム詳細設計
-    │       └── index.md
+    │       └── index.html
     ├── 02_api/
-    │   ├── api-requirements.md
-    │   ├── api-design.md
+    │   ├── api-requirements.html
+    │   ├── api-design.html
     │   └── detail-design/         ← (任意)
-    │       └── index.md
+    │       └── index.html
     └── ...
 ```
 
@@ -320,6 +326,29 @@ docs/
 2. サブシステム単位で要件定義・基本設計を作成
 3. `parallelizing-subsystem-work` で並列実装
 4. `finishing-subsystem-work` で統合
+
+---
+
+## 仕様書フォーマットと可読性
+
+### HTML 形式の仕様書
+
+要件定義書・基本設計書・詳細設計書は `.html` ファイルとして生成され、ローカルブラウザで閲覧します。アンケート・エビデンス・README・生成レポートなどの非仕様文書は従来どおり Markdown です。
+
+- メタデータ (id / title / version / status など) は、HTML head 内の `<script type="application/json" id="spec-meta">` ブロックに記録されます。
+- 各仕様書は共有アセット `docs/_assets/spec.css` / `docs/_assets/spec.js` を参照します。アセットは `_shared/scripts/ensure_doc_assets.sh` が配置します。
+- spec.js はメタデータバッジ・目次・Mermaid 図 (パン/ズーム付き) をブラウザ上で描画します。
+- 既存プロジェクトの Markdown 仕様書は、`revising` が次に触れた時点で HTML へ変換されます。
+
+### 可読性フレームワーク (10 要素)
+
+仕様書の文章品質は、10 要素の可読性フレームワーク (`_shared/references/document-readability.md`) で定義されます。従来の易読性・参照性・構造化などに、v2.0.0 で通読性・自己完結性・機械チャネル分離が加わりました。
+
+主なルール:
+
+- 本文中の ID は 名称（ID） の名前先行形で書きます。裸の ID を使えるのはキー列・トレーサビリティ表・アンカー・メタデータだけです (`_shared/references/id-conventions.md`)。
+- サブ章 (H3 以下) で該当しないテンプレート節は、見出し付きの「該当なし」ではなく各仕様書 §1 の対象外一覧の表にまとめます。章 (H2) 全体が該当しない場合のみ、見出しと 1 行の「該当なし」を残します。
+- 機械チェッカー `check_readability.sh --root docs --strict` が、裸 ID・定型句・120 字超の長文・placeholder の残存などを検出します。verification ゲートと CI で自動実行されます。
 
 ---
 
@@ -353,7 +382,7 @@ cp .claude/skills/_utils/github-workflows/spec-coexist.yml .github/workflows/
 
 | ファイル | 検証内容 |
 | --- | --- |
-| `spec-coexist.yml` | ティア自動判定、エビデンススキーマ検証、エビデンス完全性、REQ-ID トレーサビリティ、ドキュメントリンク整合性 |
+| `spec-coexist.yml` | ティア自動判定、エビデンススキーマ検証、エビデンス完全性、REQ-ID トレーサビリティ、リンク整合性 (`.md` / `.html`)、可読性チェック |
 
 > **注意**: このワークフローはスキルが生成した成果物 (`docs/`、`.spec-coexist/evidence/` 等) を検証するものであり、スキル自体の CI ではありません。
 

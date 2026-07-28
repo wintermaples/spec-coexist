@@ -20,7 +20,7 @@ Turn an unstructured wish into exactly **one** problem statement that `spec-coex
 
 - The user describes a situation, not a spec ("users keep complaining about onboarding").
 - The user asks "what should we build" / "何を作ればいい".
-- No `docs/main-requirements.md` or subsystem requirements file exists for the topic, and the user is not yet ready to draft one.
+- No `docs/main-requirements.html` (or legacy `.md`) or subsystem requirements file exists for the topic, and the user is not yet ready to draft one.
 
 Do **NOT** trigger when the user already knows what to build and wants the doc — that is `spec-coexist:creating-requirements`.
 

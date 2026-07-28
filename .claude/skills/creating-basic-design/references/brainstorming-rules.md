@@ -48,6 +48,6 @@ path=$(.claude/skills/_shared/scripts/gen_questions_path.sh basic-design)
 以下がすべて満たされるまでブレインストーミングを継続する：
 
 - 対象スコープ（全体版 vs サブシステム版）が確定している。
-- `docs/main-requirements.md`（またはサブシステム要件）の各要件に、少なくとも仮置きの設計判断が紐付いている。
+- `docs/main-requirements.html`（またはサブシステム要件）の各要件に、少なくとも仮置きの設計判断が紐付いている。
 - 文書の執筆を妨げる未解決の質問が残っていない。
 - 非機能要件（性能、セキュリティ、可用性）に高レベルの方針が示されている。

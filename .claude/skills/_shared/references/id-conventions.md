@@ -18,7 +18,7 @@ Examples: `REQ-AUTH-1`, `REQ-PAYMENT-3`, `REQ-INGEST-12`
 
 ### Whole-system requirements
 
-For requirements in `docs/main-requirements.md` (not subsystem-scoped), use subsystem = `MAIN`:
+For requirements in `docs/main-requirements.html` (not subsystem-scoped), use subsystem = `MAIN`:
 
 `REQ-MAIN-1`, `REQ-MAIN-2`
 
@@ -38,15 +38,18 @@ Recommended maximum nesting depth is **2 levels** (parent + child). Deeper nesti
 
 ### Placement
 
-Requirement IDs **MUST** appear as inline markers in requirements documents:
+Requirement IDs **MUST** appear as defining headings in requirements documents. In HTML spec documents the heading element carries the ID as its `id` attribute; in legacy Markdown documents it is a `###` heading:
+
+```html
+<h4 id="REQ-AUTH-1">REQ-AUTH-1: Password length minimum</h4>
+<p>The system SHALL enforce a minimum password length of 12 characters.</p>
+```
 
 ```markdown
 ### REQ-AUTH-1: Password length minimum
-
-The system SHALL enforce a minimum password length of 12 characters.
 ```
 
-The canonical form is the heading `### REQ-<SUBSYSTEM>-<n>: <title>`. IDs **MAY** also appear inline in prose (e.g., "as specified in REQ-AUTH-1").
+The canonical form is this defining heading. In prose, an ID **MUST NOT** appear bare; use the name-first form defined in [Referencing IDs in prose](#referencing-ids-in-prose-name-first-rule) (e.g., "as specified by the password length minimum (REQ-AUTH-1)").
 
 ## Design Element IDs
 
@@ -58,13 +61,29 @@ Examples: `DES-AUTH-1`, `DES-PAYMENT-5`
 
 ### Placement
 
-```markdown
-### DES-AUTH-1: bcrypt hashing strategy
-
-Implements [REQ-AUTH-1](../auth-requirements.md#req-auth-1-password-length-minimum).
+```html
+<h4 id="DES-AUTH-1">DES-AUTH-1: bcrypt hashing strategy</h4>
+<p>Implements the password length minimum (<a href="../auth-requirements.html#REQ-AUTH-1">REQ-AUTH-1</a>).</p>
 ```
 
-Design elements **SHOULD** link back to the requirement(s) they satisfy using standard Markdown body links.
+Design elements **SHOULD** link back to the requirement(s) they satisfy using body links, phrased in name-first form as shown above.
+
+## Referencing IDs in prose (name-first rule)
+
+This rule applies to every identifier a human meets while reading linearly: REQ-IDs, DES-IDs, module IDs, and screen / table / batch / interface IDs.
+
+- In running prose, figure labels, and non-traceability tables, reference an element by **name-first form**: `<human-readable name> (<ID>)` — in Japanese, 「名称（ID）」. Example: 「パスワード長最小値（REQ-AUTH-1）を満たすため…」.
+- A bare ID with no accompanying name **MUST NOT** appear in prose or figure labels.
+- Bare IDs **MAY** appear only in:
+  1. the ID / primary-key column of a table keyed by that ID,
+  2. traceability tables and matrices,
+  3. the canonical defining heading and its anchor (`id` attribute),
+  4. machine-facing metadata: `spec-meta`, test tags `[REQ-xxx]`, and evidence files.
+- After the first name-first mention within a section, later references in the same section **MAY** use the name alone; re-attach the ID at the next section boundary.
+- The name **MUST** be the element's canonical name (readability element 5); document-local abbreviations are prohibited.
+- **Scanner note:** the name-first form contains the ID verbatim, so the scanner regexes below still match. Traceability coverage is unaffected — nothing about the ID *system* changes, only how IDs surface in human-read prose.
+
+See also `document-readability.md` element 4 (referentiality) and element 10 (machine channels).
 
 ## Test IDs
 

@@ -4,9 +4,9 @@
 
 Before any revision work begins, these existence checks **MUST** pass:
 
-- `docs/main-requirements.md` **MUST** exist. If missing, HALT immediately.
-- `docs/main-basic-design.md` **MUST** exist. If missing, HALT immediately.
-- For subsystem revisions, both `{name}-requirements.md` and `{name}-design.md` **MUST** exist; if either is missing, HALT.
+- `docs/main-requirements.html` (or legacy `.md`) **MUST** exist. If missing, HALT immediately.
+- `docs/main-basic-design.html` (or legacy `.md`) **MUST** exist. If missing, HALT immediately.
+- For subsystem revisions, both `{name}-requirements.html` and `{name}-design.html` (or legacy `.md`) **MUST** exist; if either is missing, HALT.
 
 Use `check_doc_exists.sh <path>` from `../_shared/scripts/` — do not reimplement the check inline.
 

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """check_doc_links.py — spec-coexist document reference/link integrity checker.
 
-Walks a docs tree, parses YAML-ish frontmatter and Markdown links, and reports
-broken references, bad anchors, lifecycle violations, and extends-cycles.
+Walks a docs tree containing HTML spec documents and/or legacy Markdown docs,
+parses metadata (spec-meta JSON block for HTML, YAML-ish frontmatter for
+Markdown) and body links, and reports broken references, bad anchors,
+lifecycle violations, extends-cycles, and missing shared assets.
 
-Scope: uses the Python standard library only. The "YAML" parser is a tiny
-subset sufficient for the frontmatter schema defined in
-`.claude/skills/_shared/references/doc-reference-syntax.md` — it supports
-scalars and flat lists of strings. It is NOT a general YAML parser.
+Format contract: `.claude/skills/_shared/references/doc-reference-syntax.md`.
+Uses the Python standard library only. The "YAML" parser is a tiny subset
+sufficient for legacy frontmatter — scalars and flat lists of strings.
 
 Usage:
     python check_doc_links.py [--root docs] [--strict] [--json]
@@ -28,6 +29,7 @@ import subprocess
 import sys
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Iterable
 
@@ -37,19 +39,29 @@ MD_LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$", re.MULTILINE)
 # Fenced code block fence (``` or ~~~), optionally with info string.
 FENCE_RE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})")
+SPEC_META_RE = re.compile(
+    r"<script[^>]*\bid\s*=\s*[\"']spec-meta[\"'][^>]*>(.*?)</script>",
+    re.DOTALL | re.IGNORECASE,
+)
 
 LIFECYCLE_ACTIVE = {"active", "draft"}
 LIFECYCLE_RETIRED = {"deprecated", "superseded"}
 LIFECYCLE_ALL = LIFECYCLE_ACTIVE | LIFECYCLE_RETIRED
 
+DOC_SUFFIXES = (".md", ".html")
+
 REQ_ID_RE = re.compile(r"REQ-[A-Z0-9_]+-[0-9]+")
 # Default: warn if a draft doc has not been updated for this many days
 STALE_DRAFT_DAYS = 30
+
+EXTERNAL_PREFIXES = ("http://", "https://", "mailto:", "data:", "javascript:")
 
 
 @dataclass
 class Finding:
     kind: str  # MISSING | BAD_ANCHOR | LIFECYCLE_INVALID | CYCLE | FRONTMATTER
+    #          | DUPLICATE_ANCHOR | ASSET_MISSING | NO_DOCS_SCANNED
+    #          | EVIDENCE_MISSING | STALE_DRAFT
     level: str  # error | warning
     file: str
     detail: str
@@ -59,16 +71,22 @@ class Finding:
 @dataclass
 class DocMeta:
     path: Path
+    is_html: bool = False
     status: str = ""
     extends: list[str] = field(default_factory=list)
     supersedes: list[str] = field(default_factory=list)
     superseded_by: list[str] = field(default_factory=list)
     related: list[str] = field(default_factory=list)
-    headings: set[str] = field(default_factory=set)
+    # Anchor model: GitHub heading slugs for Markdown, explicit `id` attributes
+    # for HTML. Link anchors are validated against this set per target file.
+    anchors: set[str] = field(default_factory=set)
+    links: list[str] = field(default_factory=list)   # HTML only: raw hrefs
+    assets: list[str] = field(default_factory=list)  # HTML only: css/js refs
+    duplicate_ids: list[str] = field(default_factory=list)
 
 
 def slugify(text: str) -> str:
-    """GitHub-style heading slug."""
+    """GitHub-style heading slug (legacy Markdown anchors)."""
     text = text.strip().lower()
     text = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE)
     text = re.sub(r"\s+", "-", text)
@@ -148,7 +166,7 @@ def strip_fenced_code_blocks(body: str) -> str:
 
 
 def extract_links(body: str) -> list[tuple[str, str]]:
-    """Return list of (path, anchor) tuples for local .md links only.
+    """Return list of (path, anchor) tuples for local doc links in Markdown.
 
     Links inside fenced code blocks are ignored — they are documentation
     examples, not real cross-references."""
@@ -156,19 +174,53 @@ def extract_links(body: str) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     for _text, target in MD_LINK_RE.findall(body):
         target = target.strip()
-        if not target or target.startswith(("http://", "https://", "mailto:", "#")):
+        if not target or target.startswith(EXTERNAL_PREFIXES) or target.startswith("#"):
             continue
         # Strip title: [x](foo.md "title")
         target = target.split(" ", 1)[0]
         path, _, anchor = target.partition("#")
-        if not path.endswith(".md"):
+        if not path.endswith(DOC_SUFFIXES):
             continue
         out.append((path, anchor))
     return out
 
 
-def load_doc(path: Path) -> DocMeta:
-    text = path.read_text(encoding="utf-8")
+class SpecHTMLParser(HTMLParser):
+    """Collects `id` attributes, <a href>, and relative asset refs from an
+    HTML spec document. Content of <pre>/<code>/<script>/<style> is not
+    link-scanned by construction (links are tags, and tags inside those
+    elements' text are escaped); comments are handled separately by the
+    base class and therefore ignored."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.ids: set[str] = set()
+        self.duplicate_ids: list[str] = []
+        self.links: list[str] = []
+        self.assets: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        d = {k: (v or "") for k, v in attrs}
+        el_id = d.get("id", "").strip()
+        if el_id and el_id != "spec-meta":
+            if el_id in self.ids:
+                self.duplicate_ids.append(el_id)
+            self.ids.add(el_id)
+        if tag == "a":
+            href = d.get("href", "").strip()
+            if href:
+                self.links.append(href)
+        elif tag == "link":
+            href = d.get("href", "").strip()
+            if href and not href.startswith(EXTERNAL_PREFIXES):
+                self.assets.append(href)
+        elif tag == "script":
+            src = d.get("src", "").strip()
+            if src and not src.startswith(EXTERNAL_PREFIXES):
+                self.assets.append(src)
+
+
+def load_md_doc(path: Path, text: str) -> DocMeta:
     fm, body = parse_frontmatter(text)
     meta = DocMeta(path=path)
     meta.status = str(fm.get("status", "")).strip()
@@ -178,8 +230,45 @@ def load_doc(path: Path) -> DocMeta:
             meta.__setattr__(key, [str(v) for v in val if v])
         elif isinstance(val, str) and val:
             meta.__setattr__(key, [val])
-    meta.headings = extract_headings(body)
+    meta.anchors = extract_headings(body)
     return meta
+
+
+def load_html_doc(path: Path, text: str, findings: list[Finding]) -> DocMeta:
+    meta = DocMeta(path=path, is_html=True)
+    m = SPEC_META_RE.search(text)
+    if not m:
+        findings.append(
+            Finding("FRONTMATTER", "warning", str(path), "no spec-meta block found")
+        )
+    else:
+        try:
+            data = json.loads(m.group(1))
+            meta.status = str(data.get("status", "")).strip()
+            for key in ("extends", "supersedes", "superseded_by", "related"):
+                val = data.get(key, [])
+                if isinstance(val, list):
+                    meta.__setattr__(key, [str(v) for v in val if v])
+                elif isinstance(val, str) and val:
+                    meta.__setattr__(key, [val])
+        except json.JSONDecodeError as e:
+            findings.append(
+                Finding("FRONTMATTER", "error", str(path), f"spec-meta JSON parse failed: {e}")
+            )
+    parser = SpecHTMLParser()
+    parser.feed(text)
+    meta.anchors = parser.ids
+    meta.links = parser.links
+    meta.assets = parser.assets
+    meta.duplicate_ids = parser.duplicate_ids
+    return meta
+
+
+def load_doc(path: Path, findings: list[Finding]) -> DocMeta:
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".html":
+        return load_html_doc(path, text, findings)
+    return load_md_doc(path, text)
 
 
 def resolve(src: Path, ref: str, root: Path) -> Path:
@@ -195,52 +284,79 @@ def is_template_file(p: Path) -> bool:
     placeholder links (e.g. `subsystem-A/...`, `{{SUBSYSTEM_NAME}}-…`) that
     intentionally do not resolve. Skip:
 
-    - filenames ending in `-template.md` or `-template-rules.md`, and
+    - filenames ending in `-template.md` / `-template.html` /
+      `-template-rules.md`, and
     - any file under a directory named `templates` (e.g.
-      `_shared/templates/en/subsystem-basic-design.md`)."""
+      `_shared/templates/en/subsystem-basic-design.html`)."""
     name = p.name
-    if name.endswith("-template.md") or name.endswith("-template-rules.md"):
+    if name.endswith(("-template.md", "-template.html", "-template-rules.md")):
         return True
     return any(part == "templates" for part in p.parts)
 
 
 def is_intentional_fixture(p: Path) -> bool:
-    """Test fixtures under `tests/doc-links/broken/` and `tests/doc-links/cycle/`
-    are deliberate bad-data examples used by the linter's own test suite to
-    prove it detects each error class. Skip them when walking the tree —
-    flagging them would defeat their purpose. The sibling `good/` fixture
-    is allowed to be scanned (it must remain valid)."""
+    """Test fixtures under `tests/doc-links/{broken,cycle,html-broken}/` and
+    `tests/readability/bad/` are deliberate bad-data examples used by the
+    checkers' own test suites to prove each error class is detected. Skip
+    them when walking the tree — flagging them would defeat their purpose.
+    The sibling `good/` fixtures are allowed to be scanned (they must remain
+    valid)."""
     parts = p.parts
     for i in range(len(parts) - 2):
-        if parts[i] == "tests" and parts[i + 1] == "doc-links" and parts[i + 2] in ("broken", "cycle"):
+        if parts[i] != "tests":
+            continue
+        if parts[i + 1] == "doc-links" and parts[i + 2] in ("broken", "cycle", "html-broken"):
+            return True
+        if parts[i + 1] == "readability" and parts[i + 2] == "bad":
             return True
     return False
 
 
-def check(root: Path, strict: bool, stale_days: int = STALE_DRAFT_DAYS) -> list[Finding]:
+def is_excluded_dir(p: Path) -> bool:
+    """`_generated/` holds build outputs (traceability matrix); `_assets/`
+    holds the shared CSS/JS. Neither contains spec documents."""
+    return any(part in ("_generated", "_assets") for part in p.parts)
+
+
+def collect_docs(root: Path, include_fixtures: bool = False) -> list[Path]:
+    files: list[Path] = []
+    for suffix in DOC_SUFFIXES:
+        files.extend(root.rglob(f"*{suffix}"))
+    return sorted(
+        p for p in files
+        if not is_template_file(p)
+        and (include_fixtures or not is_intentional_fixture(p))
+        and not is_excluded_dir(p)
+    )
+
+
+def check(root: Path, strict: bool, stale_days: int = STALE_DRAFT_DAYS,
+          include_fixtures: bool = False) -> list[Finding]:
     findings: list[Finding] = []
-    md_files = [
-        p for p in sorted(root.rglob("*.md"))
-        if not is_template_file(p) and not is_intentional_fixture(p)
-    ]
+    doc_files = collect_docs(root, include_fixtures)
     docs: dict[Path, DocMeta] = {}
 
-    for p in md_files:
+    if not doc_files:
+        findings.append(
+            Finding("NO_DOCS_SCANNED", "warning", str(root),
+                    "no spec documents (*.md / *.html) found under root — "
+                    "the checker verified nothing")
+        )
+
+    for p in doc_files:
         try:
-            docs[p.resolve()] = load_doc(p)
+            docs[p.resolve()] = load_doc(p, findings)
         except Exception as e:
             findings.append(Finding("FRONTMATTER", "error", str(p), f"parse failed: {e}"))
 
-    # Body link + frontmatter ref checks
+    # Body link + metadata ref checks
     for src, meta in docs.items():
-        text = src.read_text(encoding="utf-8")
-        _, body = parse_frontmatter(text)
 
-        def check_ref(ref: str, kind_label: str, has_anchor: bool = True) -> None:
+        def check_ref(ref: str, kind_label: str) -> None:
             if not ref:
                 return
-            path_part, _, anchor = ref.partition("#") if has_anchor else (ref, "", "")
-            if not path_part.endswith(".md"):
+            path_part, _, anchor = ref.partition("#")
+            if not path_part.endswith(DOC_SUFFIXES):
                 return
             target = resolve(src, path_part, root)
             if not target.exists():
@@ -250,7 +366,7 @@ def check(root: Path, strict: bool, stale_days: int = STALE_DRAFT_DAYS) -> list[
                 return
             if anchor:
                 t_meta = docs.get(target)
-                if t_meta and anchor not in t_meta.headings:
+                if t_meta and anchor not in t_meta.anchors:
                     findings.append(
                         Finding(
                             "BAD_ANCHOR", "error", str(src),
@@ -259,12 +375,40 @@ def check(root: Path, strict: bool, stale_days: int = STALE_DRAFT_DAYS) -> list[
                         )
                     )
 
-        for path, anchor in extract_links(body):
-            check_ref(f"{path}#{anchor}" if anchor else path, "body-link")
+        if meta.is_html:
+            for dup in meta.duplicate_ids:
+                findings.append(
+                    Finding("DUPLICATE_ANCHOR", "error", str(src),
+                            f"id '{dup}' appears more than once")
+                )
+            for asset_ref in meta.assets:
+                asset_path = resolve(src, asset_ref.partition("#")[0], root)
+                if not asset_path.exists():
+                    findings.append(
+                        Finding("ASSET_MISSING", "error", str(src),
+                                f"stylesheet/script -> {asset_ref}", str(asset_path))
+                    )
+            for href in meta.links:
+                if href.startswith(EXTERNAL_PREFIXES):
+                    continue
+                if href.startswith("#"):
+                    anchor = href[1:]
+                    if anchor and anchor not in meta.anchors:
+                        findings.append(
+                            Finding("BAD_ANCHOR", "error", str(src),
+                                    f"in-page link -> {href} (no such id)")
+                        )
+                    continue
+                check_ref(href, "body-link")
+        else:
+            text = src.read_text(encoding="utf-8")
+            _, body = parse_frontmatter(text)
+            for path, anchor in extract_links(body):
+                check_ref(f"{path}#{anchor}" if anchor else path, "body-link")
 
         for key in ("extends", "supersedes", "superseded_by", "related"):
             for ref in getattr(meta, key):
-                check_ref(ref, f"frontmatter:{key}")
+                check_ref(ref, f"metadata:{key}")
 
         # Lifecycle sanity
         if meta.status and meta.status not in LIFECYCLE_ALL:
@@ -393,6 +537,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--json", action="store_true", help="emit JSON report")
     ap.add_argument("--stale-days", type=int, default=STALE_DRAFT_DAYS,
                      help=f"days before a draft is considered stale (default: {STALE_DRAFT_DAYS})")
+    ap.add_argument("--include-fixtures", action="store_true",
+                    help="also scan intentional bad-data test fixtures "
+                         "(used by the checker's own test suite)")
     args = ap.parse_args(argv)
 
     root = Path(args.root).resolve()
@@ -403,25 +550,30 @@ def main(argv: list[str]) -> int:
         print(f"check_doc_links: root not a directory: {root}", file=sys.stderr)
         return 2
 
-    findings = check(root, args.strict, stale_days=args.stale_days)
+    findings = check(root, args.strict, stale_days=args.stale_days,
+                     include_fixtures=args.include_fixtures)
     errors = [f for f in findings if f.level == "error"]
     warnings = [f for f in findings if f.level == "warning"]
-    files_scanned = sum(
-        1 for p in root.rglob("*.md")
-        if not is_template_file(p) and not is_intentional_fixture(p)
-    )
+    scanned = collect_docs(root, args.include_fixtures)
+    files_scanned = len(scanned)
+    files_scanned_md = sum(1 for p in scanned if p.suffix == ".md")
+    files_scanned_html = sum(1 for p in scanned if p.suffix == ".html")
 
     if args.json:
         print(json.dumps({
             "root": str(root),
             "files_scanned": files_scanned,
+            "files_scanned_md": files_scanned_md,
+            "files_scanned_html": files_scanned_html,
             "errors": [asdict(f) for f in errors],
             "warnings": [asdict(f) for f in warnings],
         }, indent=2))
     else:
         for f in findings:
             print(f"[{f.level.upper()}] {f.kind}: {f.file}: {f.detail}")
-        print(f"scanned {files_scanned} file(s); {len(errors)} error(s), {len(warnings)} warning(s)")
+        print(f"scanned {files_scanned} file(s) "
+              f"({files_scanned_md} md, {files_scanned_html} html); "
+              f"{len(errors)} error(s), {len(warnings)} warning(s)")
 
     return 1 if errors else 0
 

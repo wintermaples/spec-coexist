@@ -62,6 +62,11 @@ You **MAY** read any file in the repository to understand context. You **MUST NO
 - Migration or backward-compatibility concerns?
 - Any obvious bugs introduced?
 
+**Documents** (when the diff contains spec documents)
+- Follow the attached document-review addendum: adopt the intended reader's persona and read linearly.
+- Check the 10 readability elements; module files must read standalone.
+- Report results in the `### Readability (通読)` output section — mandatory for document diffs.
+
 ## Output format (use this exact structure)
 
 ### Strengths
@@ -77,6 +82,9 @@ You **MAY** read any file in the repository to understand context. You **MUST NO
 
 #### Minor (MAY defer)
 [Style, small optimizations, doc nits. Same format.]
+
+### Readability (通読)
+[Document diffs only — mandatory there, even when clean ("No linear-reading defects found."). Each finding: file:line, readability element number (1–10), quoted text, why it stalls the intended reader, suggested rewrite.]
 
 ### Recommendations
 [Optional: process / architecture suggestions that don't fit an issue.]

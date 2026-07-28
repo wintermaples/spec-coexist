@@ -32,8 +32,8 @@ Handles the full code-review cycle in one skill: request → receive → verify 
 ### Phase 1 — Request review
 1. Run `scripts/collect-review-context.sh` to get `BASE_SHA` / `HEAD_SHA`.
 2. Prepare `WHAT_WAS_IMPLEMENTED`, `PLAN_OR_REQUIREMENTS`, `DESCRIPTION`.
-3. Dispatch a fresh subagent using the template in `code-reviewer.md` (in this skill's root directory).
-4. Wait for the reviewer's structured response.
+3. Dispatch a fresh subagent using the template in `code-reviewer.md` (or a project-local replacement). **Regardless of which template is used**, the dispatch prompt **MUST** append `references/severity-policy.md` verbatim; when the diff is primarily spec documents, it **MUST** also append `references/document-review-addendum.md` verbatim.
+4. Wait for the reviewer's structured response. For spec-document diffs, a response without a `### Readability (通読)` section is invalid — re-dispatch.
 
 ### Phase 2 — Process feedback
 5. **Read** the entire feedback without reacting.
@@ -70,6 +70,7 @@ flowchart TD
 ## References
 
 - `code-reviewer.md` — reviewer subagent prompt template (skill root)
+- `references/document-review-addendum.md` — 通読 review for spec-document diffs (attach at dispatch)
 - `references/why-fresh-subagent.md` — rationale for fresh subagent
 - `references/mandatory-triggers.md` — events that trigger review
 - `references/severity-policy.md` — severity thresholds

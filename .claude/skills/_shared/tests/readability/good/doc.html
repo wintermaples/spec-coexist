@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>良い文書（検証用）</title>
+<script type="application/json" id="spec-meta">
+{"id": "good-doc", "title": "良い文書", "version": "0.2", "status": "draft"}
+</script>
+</head>
+<body>
+<header>
+  <h1>良い文書</h1>
+  <section id="revision-history">
+    <h2>改訂履歴</h2>
+    <table class="revision-history">
+      <thead><tr><th>版</th><th>日付</th><th>変更者</th><th>変更内容</th></tr></thead>
+      <tbody>
+        <tr><td>0.1</td><td>2026-07-01</td><td>fixture</td><td>初版作成</td></tr>
+        <tr><td>0.2</td><td>2026-07-02</td><td>fixture</td><td>認証方式の記述を追加</td></tr>
+      </tbody>
+    </table>
+  </section>
+</header>
+<main>
+<section>
+<h2 id="sec-1-1">1.1 目的</h2>
+<p>本書は認証サブシステムの要件を定める。想定読者は開発者と運用者である。</p>
+<h2 id="sec-2">2. 機能要件</h2>
+<p>ログインはパスワード長最小値（REQ-AUTH-1）を満たす資格情報だけを受け付ける。失敗が 5 回続いたアカウントはロックする。</p>
+<table>
+  <caption>機能要件の一覧。行=要件、列=ID と名称と概要。</caption>
+  <thead><tr><th>REQ-ID</th><th>名称</th><th>概要</th></tr></thead>
+  <tbody>
+    <tr><td>REQ-AUTH-1</td><td>パスワード長最小値</td><td>12 文字以上を必須とする</td></tr>
+  </tbody>
+</table>
+<h4 id="REQ-AUTH-1">REQ-AUTH-1: パスワード長最小値</h4>
+<p>パスワードは 12 文字以上とする。</p>
+</section>
+</main>
+</body>
+</html>

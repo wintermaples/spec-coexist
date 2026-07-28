@@ -8,12 +8,12 @@ This skill **MUST NOT** invoke any `superpowers:*` skill — brainstorming and p
 
 ## Document existence
 
-- If either `docs/main-requirements.md` or `docs/main-basic-design.md` is missing, the skill **MUST** halt immediately.
-- For subsystem revisions, both the subsystem's `{name}-requirements.md` and `{name}-design.md` **MUST** exist inside the subsystem directory (which may be nested, e.g. `docs/subsystems/{parent_id}_{parent}/subsystems/{id}_{name}/`). If either is missing, the skill **MUST** halt.
+- If either `docs/main-requirements.html` or `docs/main-basic-design.html` (or their legacy `.md` counterparts) is missing, the skill **MUST** halt immediately.
+- For subsystem revisions, both the subsystem's `{name}-requirements.html` and `{name}-design.html` (or legacy `.md`) **MUST** exist inside the subsystem directory (which may be nested, e.g. `docs/subsystems/{parent_id}_{parent}/subsystems/{id}_{name}/`). If either is missing, the skill **MUST** halt.
 
 ## Diff inspection
 
-Before brainstorming, the agent **MUST** read recent diffs of the spec documents — for example, `git log -p -- docs/main-requirements.md docs/main-basic-design.md`. Skipping this step makes it impossible to know which code changes are actually required.
+Before brainstorming, the agent **MUST** read recent diffs of the spec documents — for example, `git log -p -- docs/main-requirements.html docs/main-basic-design.html` (add the `.md` paths for pre-conversion history). Skipping this step makes it impossible to know which code changes are actually required.
 
 ## TDD Iron Law
 

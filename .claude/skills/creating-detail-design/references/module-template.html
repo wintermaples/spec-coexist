@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>詳細設計 — {{MODULE_NAME}}</title>
+<!-- GUIDE: アセットパスは docs/ 直下からの深さに応じて ../ を 1 階層ごとに 1 つ重ねる。
+     モジュールファイルは同じ detail-design/ ディレクトリの index.html と同じ深さに置くため、
+     アセットパスも index.html と同一になる。
+     サブシステム配下（docs/subsystems/{id}_{name}/detail-design/）では ../../../_assets/、
+     全体版配下（docs/main-detail-design/）では ../_assets/、
+     ネストしたサブシステム配下では ../../../../../_assets/ に調整する。 -->
+<link rel="stylesheet" href="../../../_assets/spec.css">
+<script defer src="../../../_assets/spec.js"></script>
+<script type="application/json" id="spec-meta">
+{
+  "id": "{{SUBSYSTEM_ID}}_{{MODULE_ID}}",
+  "title": "詳細設計 — {{MODULE_NAME}}",
+  "version": "0.1",
+  "status": "draft",
+  "extends": ["./index.html"],
+  "related": []
+}
+</script>
+<!-- GUIDE: メタデータ仕様: .claude/skills/_shared/references/doc-reference-syntax.md
+     ライフサイクル規則:  .claude/skills/_shared/references/doc-lifecycle.md -->
+</head>
+<body>
+<header>
+  <h1>詳細設計 — {{MODULE_NAME}}</h1>
+  <!-- GUIDE: バージョンとステータスは spec-meta から spec.js がバッジ表示する。この表には書かない。 -->
+  <table class="doc-meta">
+    <tr><th>モジュールID</th><td>{{MODULE_ID}}</td></tr>
+    <tr><th>モジュール名</th><td>{{MODULE_NAME}}</td></tr>
+    <tr><th>対応機能ID</th><td></td></tr>
+    <tr><th>対応 DES-ID</th><td></td></tr>
+  </table>
+  <section id="revision-history">
+    <h2>改訂履歴</h2>
+    <!-- GUIDE: モジュールファイルは単体で開かれるため、自身の改訂履歴を持つ。
+         index.html の履歴に委譲しない。 -->
+    <table class="revision-history">
+      <thead>
+        <tr><th>版</th><th>日付</th><th>変更者</th><th>変更内容</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.1</td><td>YYYY-MM-DD</td><td></td><td>初版作成</td></tr>
+      </tbody>
+    </table>
+  </section>
+</header>
+<nav id="toc"><!-- spec.js が h2/h3 から自動生成 --></nav>
+<main>
+
+<section>
+  <h2 id="sec-0">0. 前提と用語</h2>
+  <!-- GUIDE: 位置づけは 1 行で書く。親 index.html の該当節へのリンクと、
+       本モジュールが担う役割の要点 1 文を含める。 -->
+  <p>本モジュールは <a href="./index.html#sec-2-1">{{SUBSYSTEM_NAME}} 詳細設計のモジュール一覧</a> に属し、（担う役割の要点 1 文）。</p>
+  <!-- GUIDE: 本文・図・表で使うファイル外定義の ID・記号・用語をこの表に 1 行ずつ記載する。
+       外部定義記号を使わない場合は表を置かず「外部定義記号なし」と 1 行で確定する。 -->
+  <table>
+    <caption>本書が使う外部定義の記号・ID・用語。名称と要点 1 文で、親文書を開かずに読めるようにする</caption>
+    <thead>
+      <tr><th>記号/ID</th><th>名称</th><th>要点（1 文）</th><th>定義箇所</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>DES-{{SUBSYSTEM}}-n</td><td>（設計要素名）</td><td>（要点 1 文）</td><td><a href="../{{SUBSYSTEM_NAME}}-design.html#DES-{{SUBSYSTEM}}-n">../{{SUBSYSTEM_NAME}}-design.html の該当節</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- GUIDE: モジュールファイルは対象外一覧を持たない（index.html 側の §1.3 とは規則が異なる）。
+     任意節（2.3 状態遷移・5.2 リカバリフロー）が不要な場合は、見出しを残し
+     本文に「該当なし — 理由：…」を 1 行書いて確定する。 -->
+
+<section>
+  <h2 id="sec-1">1. 責務と境界</h2>
+
+  <h3 id="sec-1-1">1.1 このモジュールの責務</h3>
+  <!-- GUIDE: 1〜3 文で「このモジュールは何をするか」を記述する。 -->
+
+  <h3 id="sec-1-2">1.2 このモジュールがしないこと</h3>
+  <!-- GUIDE: 隣接モジュールとの境界を明確化する。隣接モジュールは名称先行形
+       「モジュール名 (MOD-01)」で参照する。 -->
+</section>
+
+<section>
+  <h2 id="sec-2">2. 振る舞い設計</h2>
+
+  <h3 id="sec-2-1">2.1 主要シーケンス</h3>
+  <!-- GUIDE: sequenceDiagram で正常系の呼出順序を示す。外部アクター・他モジュール・
+       データストアとのインタラクションを含める。参加者のうち他モジュールは
+       名称先行形「モジュール名 (MOD-01)」でラベル付けする。
+       図の直前のキャプション 1 文で、対象と鍵（参加者と流れ）を述べる。 -->
+  <p>正常系の呼出順序。参加者=呼出元・本モジュール・依存先。</p>
+  <pre class="mermaid">
+sequenceDiagram
+    participant Caller as 呼出元
+    participant Module as 本モジュール
+    participant Dep as 依存先モジュール (MOD-02)
+    Caller->>Module: リクエスト
+    Module->>Dep: 処理委譲
+    Dep-->>Module: 結果
+    Module-->>Caller: レスポンス
+  </pre>
+
+  <h3 id="sec-2-2">2.2 代替・異常シーケンス</h3>
+  <!-- GUIDE: 入力不正、タイムアウト、依存先エラー等の異常系を sequenceDiagram で示す。
+       正常系との差分が明確になるように描く。 -->
+  <p>入力不正時の応答。参加者=呼出元・本モジュール。</p>
+  <pre class="mermaid">
+sequenceDiagram
+    participant Caller as 呼出元
+    participant Module as 本モジュール
+    Caller->>Module: 不正リクエスト
+    Module-->>Caller: エラーレスポンス
+  </pre>
+
+  <h3 id="sec-2-3">2.3 状態遷移</h3>
+  <!-- GUIDE: エンティティやセッションが複数の状態を持つ場合、stateDiagram-v2 で定義する。
+       ステートレスなモジュールは見出しを残し「該当なし — 理由：ステートレスな処理のみ」で確定する。 -->
+  <p>該当なし — 理由：…</p>
+</section>
+
+<section>
+  <h2 id="sec-3">3. インターフェース定義</h2>
+
+  <h3 id="sec-3-1">3.1 入力</h3>
+  <table>
+    <caption>本モジュールが受け取るデータの契約。行=入力項目、列=型と制約</caption>
+    <thead>
+      <tr><th>項目名</th><th>型</th><th>必須</th><th>制約</th><th>備考</th></tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-3-2">3.2 出力</h3>
+  <table>
+    <caption>本モジュールが返すデータの契約。行=出力項目、列=型と返却条件</caption>
+    <thead>
+      <tr><th>項目名</th><th>型</th><th>条件</th><th>備考</th></tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-3-3">3.3 データ契約</h3>
+  <!-- GUIDE: classDiagram で入出力の DTO 構造を図示する。フィールド名・型・制約を含める。 -->
+  <p>入出力 DTO の構造。クラス=DTO、属性=フィールド名と型。</p>
+  <pre class="mermaid">
+classDiagram
+    class InputDTO {
+        +String field1
+        +int field2
+    }
+    class OutputDTO {
+        +String result
+        +String errorCode
+    }
+  </pre>
+</section>
+
+<section>
+  <h2 id="sec-4">4. 処理フロー</h2>
+
+  <h3 id="sec-4-1">4.1 メイン処理フロー</h3>
+  <!-- GUIDE: flowchart でメインの処理フローを示す。分岐・ループ・外部呼出を含める。 -->
+  <p>入力受信から結果出力までの流れ。ノード=処理、菱形=分岐条件。</p>
+  <pre class="mermaid">
+flowchart TD
+    Start([入力受信]) --> Validate{入力検証}
+    Validate -- NG --> Error[エラー応答]
+    Validate -- OK --> Process[業務処理]
+    Process --> Output[結果出力]
+    Output --> End([終了])
+  </pre>
+
+  <h3 id="sec-4-2">4.2 判定ロジック</h3>
+  <!-- GUIDE: 条件分岐が複雑な場合、判定表（デシジョンテーブル）で整理する。
+       Mermaid flowchart と併用可。
+       アクション列には名称を書く。『パターンA』のような表内ローカル記号は禁止。 -->
+  <table>
+    <caption>判定条件とアクションの対応例。行=条件の組合せ、列=各条件とアクション名</caption>
+    <thead>
+      <tr><th>条件1</th><th>条件2</th><th>条件3</th><th>アクション</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Y</td><td>Y</td><td>-</td><td>即時承認</td></tr>
+      <tr><td>Y</td><td>N</td><td>Y</td><td>追加確認へ回付</td></tr>
+      <tr><td>N</td><td>-</td><td>-</td><td>却下応答</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2 id="sec-5">5. エラー処理</h2>
+
+  <h3 id="sec-5-1">5.1 エラー分類</h3>
+  <table>
+    <caption>本モジュールが発するエラー。行=エラー（コードがキー）、列=発生条件と対応</caption>
+    <thead>
+      <tr><th>エラーコード</th><th>種別</th><th>発生条件</th><th>対応</th><th>通知先</th></tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-5-2">5.2 リカバリフロー</h3>
+  <!-- GUIDE: リカバリが必要な場合、flowchart でリカバリ手順を示す。
+       不要な場合は見出しを残し「該当なし — 理由：…」で確定する。 -->
+  <p>該当なし — 理由：…</p>
+</section>
+
+<section>
+  <h2 id="sec-6">6. 依存関係</h2>
+  <!-- GUIDE: 依存先モジュール・外部サービスと、各依存先が障害時にどう振る舞うか
+       （フォールバック、サーキットブレーカー、エラー伝搬等）を表で定義する。
+       依存先モジュールは名称先行形「モジュール名 (MOD-02)」で書く。 -->
+  <table>
+    <caption>本モジュールの依存先。行=依存先、列=接続方式と障害時の振る舞い</caption>
+    <thead>
+      <tr><th>依存先モジュール</th><th>方式</th><th>障害時の振る舞い</th></tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+</body>
+</html>

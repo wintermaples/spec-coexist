@@ -18,27 +18,36 @@ If the user supplies a draft file path at invocation, the skill **MUST** read th
 
 The final document **MUST** follow the template that matches the target scope:
 
-- Whole-system → `references/main-requirements-template.md`
-- Subsystem → `references/subsystem-requirements-template.md`
+- Whole-system → `references/main-requirements-template.html`
+- Subsystem → `references/subsystem-requirements-template.html`
 
-Every required section heading **MUST** be present. Rows in required tables **MUST NOT** be omitted entirely; use an explicit "N/A" or "TBD" entry only if the information is genuinely unknown and mark it as an open issue in section 8.
+Section completeness is satisfied when every template section appears either as a body heading or as a row in the §1 対象外一覧 (out-of-scope list) table. A whole chapter (H2) that is out of scope keeps its heading with a one-line 「該当なし — 理由：…」; sections below chapter level move to the 対象外一覧 instead of standing as headed stubs. Genuinely unknown information goes to the open-issues section (§8), never as a `TBD` placeholder in place.
 
 ## 4. Verification before completion
 
 Before reporting completion to the user, the agent **MUST** pass through `verification-before-completion` (document mode). See `references/verification-checklist.md` for the exact gate. Writing the file is not the same as the file being correct.
 
-## 5. Document readability — 7-element framework
+## 5. Document readability — 10-element framework
 
-The document **MUST** apply the 7 readability elements defined in `../../_shared/references/document-readability.md`:
+The document **MUST** apply the 10 readability elements defined in `../../_shared/references/document-readability.md`:
 
-1. 易読性 (grammar / sentence structure)
+1. 易読性 (grammar / sentence structure; hard cap 120 JP chars per sentence)
 2. 読み手適合性 (intended-reader fit)
-3. 明確性・簡潔性 (clarity & conciseness — no vague qualifiers, no redundancy)
-4. 参照性 (intra- / cross-document references)
-5. 一貫性 (term and notation consistency)
-6. 構造化 (logical section ordering, one idea per paragraph)
-7. 図表・形式言語の活用 (diagrams and formal language where appropriate)
+3. 明確性・簡潔性 (clarity & conciseness — canonical once, one-sentence restatements at reference points)
+4. 参照性 (references; IDs in prose in name-first form 名称（ID）)
+5. 一貫性 (term consistency; the canonical term is the name, never an ID or local symbol)
+6. 構造化 (logical ordering; paragraph openings state their connection)
+7. 図表・形式言語の活用 (tables for scanning — one sentence / 120 chars per cell)
+8. 通読性 (topic test — every sentence is about the system, not the document; no Appendix-A boilerplate)
+9. 自己完結性 (standalone-readable files; delta references carry a one-line gist)
+10. 機械チャネル分離 (bare IDs only in key columns, traceability tables, anchors, metadata)
 
-The agent **MUST** apply these elements *while writing* (not only at the gate) and the verification checklist re-checks them. Scope is content only; visual typography is out of scope.
+The agent **MUST** apply these elements *while writing* (not only at the gate); the verification checklist and the document reviewer re-check them. The mechanical half (bare IDs, banned phrases, length caps) is enforced by `check_readability.sh`. Scope is content only; visual typography is out of scope.
 
 **Rationale:** A requirements document that is technically complete but unreadable forces every downstream skill (basic design, detail design, implementation, review) to re-derive intent from poor source text, multiplying the cost of every misunderstanding.
+
+## 6. Mandatory document review
+
+After the verification gate passes, the agent **MUST** invoke `code-review-loop` on the finished document. The dispatch **MUST** attach `code-review-loop/references/document-review-addendum.md` (the 通読 review) and the severity policy; a review response without a `Readability (通読)` section is invalid and **MUST** be re-dispatched. Findings are handled per `code-review-loop/references/severity-policy.md` §Document reviews — linear-reading blockers are Important and do not pass silently.
+
+**Rationale:** requirements are the root of the REQ→DES→test chain. Prose defects here multiply downstream, yet the writing agent cannot judge its own text's readability — the symbols are self-evident to their author. A fresh reviewer reading as the intended audience is the only reliable check.
