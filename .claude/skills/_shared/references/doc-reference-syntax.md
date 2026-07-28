@@ -12,6 +12,10 @@ Everything else stays Markdown: questionnaires, README, changelog, evaluation re
 
 Legacy `.md` spec documents in existing projects remain valid until `revising` next touches them; at that point `revising` **MUST** convert them per `revising/references/md-to-html-conversion.md`. The checker validates both formats during the transition.
 
+### Checker scan scope
+
+The machine checkers (`check_doc_links` and `check_readability`) scan **only the documents spec-coexist generates**: `main-*.md` / `main-*.html` directly under the docs root, everything under `main-detail-design/`, and everything under `subsystems/`. Any other file under `docs/` — user guides, notes, ADRs, evidence, generated reports — is user-owned content and is never scanned, so it may freely coexist with the spec tree without triggering findings.
+
 ## Layer 0 — HTML document skeleton
 
 Every spec document is a standalone HTML5 file:

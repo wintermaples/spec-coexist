@@ -14,6 +14,10 @@ HTML spec documents get the full check set. Legacy Markdown documents get the
 text-level subset (BARE_ID downgraded to warning — context detection there is
 heuristic).
 
+Scan scope (shared with check_doc_links): only documents spec-coexist itself
+generates — `main-*.md/.html` directly under the root, `main-detail-design/`,
+and `subsystems/`. Other files under docs/ are user-owned and never scanned.
+
 Usage:
     python check_readability.py [--root docs] [--strict] [--json]
                                 [--config FILE] [--check-symbols]

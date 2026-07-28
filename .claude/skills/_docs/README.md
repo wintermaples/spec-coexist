@@ -349,6 +349,7 @@ docs/
 - 本文中の ID は 名称（ID） の名前先行形で書きます。裸の ID を使えるのはキー列・トレーサビリティ表・アンカー・メタデータだけです (`_shared/references/id-conventions.md`)。
 - サブ章 (H3 以下) で該当しないテンプレート節は、見出し付きの「該当なし」ではなく各仕様書 §1 の対象外一覧の表にまとめます。章 (H2) 全体が該当しない場合のみ、見出しと 1 行の「該当なし」を残します。
 - 機械チェッカー `check_readability.sh --root docs --strict` が、裸 ID・定型句・120 字超の長文・placeholder の残存などを検出します。verification ゲートと CI で自動実行されます。
+- チェッカー (`check_doc_links` / `check_readability`) の走査対象は spec-coexist が生成する仕様書 (`docs/` 直下の `main-*`、`main-detail-design/`、`subsystems/`) だけです。それ以外に置いたユーザー文書 (ガイド・メモ・ADR など) は走査されず、自由に共存できます。
 
 ---
 

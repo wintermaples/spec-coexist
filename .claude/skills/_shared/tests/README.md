@@ -10,7 +10,7 @@ This directory holds the trigger-test assets for every skill under `.claude/skil
 - `run_evidence_tests.sh` — Evidence Validation Tests. Exercises the evidence schema and writers against fixtures.
 - `run_packaging_tests.sh` — Packaging Tests. Verifies that the packaged plugin layout is well-formed and that `plugin.json` matches the source of truth.
 - `run_doc_tests.sh` — Doc Tooling Tests. Exercises `check_doc_links.py` (Markdown + HTML), `check_readability.py`, and `subsystem_deps.sh` against the fixtures below, including the anti-silent-pass regression (a checker must never scan 0 files and exit 0).
-- `doc-links/` — link-checker fixtures: `good/`, `broken/`, `cycle/` (legacy Markdown) and `html-good/`, `html-broken/`, `html-mixed/` (HTML spec format).
+- `doc-links/` — link-checker fixtures: `good/`, `broken/`, `cycle/` (legacy Markdown), `html-good/`, `html-broken/`, `html-mixed/` (HTML spec format), and `scope/` (out-of-scope user docs that must never be scanned). Fixture files follow the spec-coexist layout (`main-*` at the root, `subsystems/`) because the checkers scan only those paths.
 - `readability/` — `good/` and `bad/` fixtures for `check_readability.py`; `bad/` fires every finding kind once.
 - `subsystem-deps/` — HTML design docs exercising `subsystem_deps.sh` edge extraction.
 - `fixtures/` — evidence schema fixtures used by `run_evidence_tests.sh`.

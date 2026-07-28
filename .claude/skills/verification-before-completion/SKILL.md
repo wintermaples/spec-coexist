@@ -45,7 +45,7 @@ What counts as proof differs by artifact type (code vs document): `references/ve
 
 ## Document-mode proof: machine checkers
 
-When the change touches any file under `docs/` (both `.md` and `.html`), the document-mode proof **MUST** include a fresh run of both:
+When the change touches a spec document (`docs/main-*`, `docs/main-detail-design/`, `docs/subsystems/`; `.md` or `.html`), the document-mode proof **MUST** include a fresh run of both (the checkers scan only those paths — other files under `docs/` are user-owned and ignored):
 
 ```bash
 .claude/skills/_shared/scripts/check_doc_links.sh --root docs --strict

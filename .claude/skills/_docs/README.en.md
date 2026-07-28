@@ -345,6 +345,7 @@ Key rules:
 - IDs in prose use the name-first form 名称（ID）; bare IDs are allowed only in key columns, traceability tables, anchors, and metadata (`_shared/references/id-conventions.md`).
 - Inapplicable template sections below chapter level (H3+) go into a consolidated out-of-scope list (対象外一覧) table in §1 of each spec. A whole inapplicable chapter (H2) keeps its heading plus a one-line "not applicable".
 - The machine checker `check_readability.sh --root docs --strict` detects bare IDs, banned boilerplate, over-long sentences, and surviving placeholders. It runs at the verification gate and in CI.
+- Both checkers (`check_doc_links` / `check_readability`) scan only the documents spec-coexist generates (`main-*` at the docs root, `main-detail-design/`, `subsystems/`). Any other file under `docs/` — guides, notes, ADRs — is user-owned, never scanned, and coexists freely with the spec tree.
 
 ---
 
