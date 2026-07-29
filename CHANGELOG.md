@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0 — 2026-07-30
+
+### 変更
+
+- **`code-review-loop` のレビュー往復を最大 3 ラウンドに制限。** コストパフォーマンスの都合で、1 回の起動につきレビュアーの dispatch は 3 回までとした。新設 `code-review-loop/references/round-limit.md` がラウンドの定義・上限・打ち切り時の手順を規定する。dispatch 時は `Review round N/3` を明示し、`Review:` 行にはラウンド数を含める。
+- **早期終了を明文化。** Critical も Important も出なかったラウンドが出た時点でループは終了する。「念のためもう 1 ラウンド」は禁止（round-limit.md の合理化テーブルに列挙）。
+- **上限到達時の扱い。** 3 ラウンド目でも未解決の指摘が残る場合、4 回目の dispatch は行わない。修正可能な分はテストで検証しつつ適用し、停止して未解決の指摘（重大度・`file:line`・押し戻しの有無）をユーザに提示し判断を仰ぐ。上限が制限するのはレビュアー起動の回数だけで、Critical の修正義務と完了報告の禁止は従来どおり。
+- **不正レスポンスの再送はラウンドに数えない。** 仕様書 diff で `Readability (通読)` 節を欠くなど、レビュー結果として無効な応答の再 dispatch は失敗したリクエストの再試行であり、ラウンドを消費しない。
+- 呼び出し側スキル（`implementing-from-spec` / `revising` / `creating-requirements` / `creating-basic-design` / `creating-detail-design` / `systematic-debugging`）の再レビュー手順に上限への参照を追記。利用者ガイド（ja/en）にも同じ挙動を記載。
+
 ## 2.0.1 — 2026-07-29
 
 ### 修正

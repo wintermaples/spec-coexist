@@ -23,6 +23,8 @@ The agent **MUST** process the returned feedback through `code-review-loop`, app
 
 After fixes are applied, the agent **SHOULD** re-dispatch the review on the new `HEAD_SHA`. Doing so requires re-running the verification gate first.
 
+The loop is capped at **3 rounds** per invocation (`../../code-review-loop/references/round-limit.md`). A round that returns no Critical and no Important findings ends the loop immediately. If the cap is reached with findings still open, the agent **MUST** halt and report them to the user instead of dispatching a 4th reviewer.
+
 ## Final report
 
-The final report **MUST** include a `Review:` line that summarizes the outcome.
+The final report **MUST** include a `Review:` line that summarizes the outcome and the round count.

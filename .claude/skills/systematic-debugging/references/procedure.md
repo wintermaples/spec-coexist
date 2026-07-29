@@ -45,7 +45,7 @@ Pass through `verification-before-completion` (code mode):
 1. Run `scripts/get_review_range.sh` to obtain `BASE_SHA` and `HEAD_SHA`.
 2. Invoke `code-review-loop` with WHAT_WAS_IMPLEMENTED, PLAN_OR_REQUIREMENTS (bug report / failing test), BASE_SHA/HEAD_SHA, DESCRIPTION.
 3. Triage findings: Critical **MUST** be fixed; Important **MUST** be fixed unless waived; Minor **MAY** be deferred but **MUST** be listed.
-4. After fixes, re-run step 8, then re-dispatch the reviewer.
+4. After fixes, re-run step 8, then re-dispatch the reviewer — up to the 3-round cap (`../../code-review-loop/references/round-limit.md`). At the cap, halt and report the open findings instead of dispatching again.
 
 ### 10 — Report
 

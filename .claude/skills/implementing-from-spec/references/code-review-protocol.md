@@ -26,11 +26,11 @@ The `code-review-loop` skill handles receiving and processing feedback internall
 
 ## Re-review After Fixes
 
-After Critical or Important fixes, the agent **SHOULD** re-run `code-review-loop` on the new `HEAD_SHA`.
+After Critical or Important fixes, the agent **SHOULD** re-run `code-review-loop` on the new `HEAD_SHA`, subject to the **3-round cap** (`../../code-review-loop/references/round-limit.md`). Once the cap is reached, the agent **MUST NOT** dispatch another reviewer; it fixes what it can, verifies with tests, and halts to report the still-open findings to the user.
 
 ## Final Report Requirement
 
-The final report to the user **MUST** include a `Review:` line summarizing the outcome. "Implementation done" without a `Review:` line is **NOT** a valid final state.
+The final report to the user **MUST** include a `Review:` line summarizing the outcome, including the round count (e.g. `Review: Ready to merge (2/3 rounds, 0 open findings)`). "Implementation done" without a `Review:` line is **NOT** a valid final state.
 
 ## Pushback
 

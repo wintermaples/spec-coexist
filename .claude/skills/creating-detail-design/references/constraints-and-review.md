@@ -81,8 +81,8 @@ Linear-reading blockers **MUST NOT** be downgraded to Minor (`../../code-review-
 
 ### Step 4 — Re-review after fixes
 
-After fixes, the agent **SHOULD** re-dispatch the reviewer on the new `HEAD_SHA`.
+After fixes, the agent **SHOULD** re-dispatch the reviewer on the new `HEAD_SHA`, within the **3-round cap** (`../../code-review-loop/references/round-limit.md`). The loop ends as soon as a round returns no Critical and no Important findings. If the cap is reached with findings still open, the agent **MUST** halt and report them rather than dispatch a 4th round.
 
 ### Step 5 — Final report
 
-The final report to the user **MUST** include a `Review:` line summarizing the outcome.
+The final report to the user **MUST** include a `Review:` line summarizing the outcome and the round count.
