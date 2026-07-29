@@ -245,6 +245,8 @@ A hard gate that requires fresh verification evidence (test runs, build checks) 
 
 Handles the full review cycle: request review, receive feedback, verify fixes. Document diffs get a mandatory linear-reading (通読) perspective: reviews include a `Readability (通読)` section, and readability defects that block linear reading are Important severity.
 
+To keep cost bounded, the loop runs **at most 3 rounds per invocation**. It stops as soon as a round returns no Critical and no Important findings. If findings remain open at the cap, the skill halts instead of dispatching a 4th reviewer and reports the open items for a user decision — the obligation to fix Critical findings is unchanged.
+
 **Trigger examples:**
 - "review this change"
 - "here is the review feedback"

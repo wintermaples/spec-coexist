@@ -29,6 +29,8 @@ Handles the full code-review cycle in one skill: request → receive → verify 
 
 ## Procedure
 
+The loop runs at most **3 rounds** per invocation (`references/round-limit.md`). Announce each dispatch as `Review round N/3`.
+
 ### Phase 1 — Request review
 1. Run `scripts/collect-review-context.sh` to get `BASE_SHA` / `HEAD_SHA`.
 2. Prepare `WHAT_WAS_IMPLEMENTED`, `PLAN_OR_REQUIREMENTS`, `DESCRIPTION`.
@@ -43,8 +45,12 @@ Handles the full code-review cycle in one skill: request → receive → verify 
 9. **Implement** one item at a time in severity order (Critical → Important → Minor/Suggestion). Run tests after each fix.
 
 ### Phase 3 — Re-review if needed
-10. After Critical/Important fixes, re-dispatch on the new `HEAD_SHA`.
-11. Record the outcome with a `Review: <verdict>` line.
+10. If the round returned no Critical and no Important findings, **STOP** — do not dispatch another round "to be safe".
+11. Otherwise, after Critical/Important fixes, re-dispatch on the new `HEAD_SHA` — but only while the round count is below **3**. Round 3 **SHOULD** be a delta review of the fixes since the previous `HEAD_SHA`, not a full re-review.
+12. If Round 3 ends with Critical/Important findings still open, the agent **MUST NOT** dispatch a 4th round. Fix what is fixable, verify with tests, then **halt** and report the open findings to the user for a decision (`references/round-limit.md`).
+13. Record the outcome with a `Review: <verdict>` line that includes the round count — e.g. `Review: Ready to merge (2/3 rounds, 0 open findings)`.
+
+A re-dispatch caused by a malformed reviewer response (step 4) does **NOT** consume a round.
 
 ## Forbidden Responses
 
@@ -55,16 +61,19 @@ Do NOT respond with performative agreement ("Great point!", "You're right!", "Th
 ```mermaid
 flowchart TD
     Start([Code ready]) --> Collect[collect-review-context.sh]
-    Collect --> Dispatch[Dispatch reviewer subagent]
+    Collect --> Dispatch["Dispatch reviewer<br/>(round N/3)"]
     Dispatch --> Read[Read feedback]
     Read --> Verify[Verify each item]
     Verify --> Fix[Fix by severity order]
     Fix --> Test[Run tests after each fix]
-    Test --> More{Critical/Important<br/>remain?}
+    Test --> More{"Critical/Important<br/>remain?"}
     More -- Yes --> Fix
-    More -- No --> Recheck{Re-review needed?}
-    Recheck -- Yes --> Dispatch
-    Recheck -- No --> Done([Review: verdict])
+    More -- No --> Recheck{"Re-review<br/>needed?"}
+    Recheck -- No --> Done(["Review: verdict<br/>+ round count"])
+    Recheck -- Yes --> Cap{"Round < 3?"}
+    Cap -- Yes --> Dispatch
+    Cap -- No --> Escalate["Halt: report<br/>open findings"]
+    Escalate --> Done
 ```
 
 ## References
@@ -73,6 +82,7 @@ flowchart TD
 - `references/document-review-addendum.md` — 通読 review for spec-document diffs (attach at dispatch)
 - `references/why-fresh-subagent.md` — rationale for fresh subagent
 - `references/mandatory-triggers.md` — events that trigger review
+- `references/round-limit.md` — max 3 rounds per invocation, and what to do when the cap is reached
 - `references/severity-policy.md` — severity thresholds
 - `references/pushback-rules.md` — when and how to push back
 - `references/review-response-protocol.md` — severity-ordering, YAGNI check
