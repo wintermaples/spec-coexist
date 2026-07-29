@@ -81,6 +81,10 @@ $RECYCLE.BIN/
 .spec-coexist/*
 !.spec-coexist/evidence/
 
+# Python bytecode caches (created by the _shared checker scripts)
+__pycache__/
+*.py[cod]
+
 # Packaging output
 /dist/
 
