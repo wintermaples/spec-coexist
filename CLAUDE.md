@@ -19,7 +19,14 @@ Primary language: Japanese (日本語). English templates and docs also provided
 bash .claude/skills/_shared/tests/run_trigger_tests.sh
 ```
 
-**Version source of truth:** `packaging/spec-coexist/.claude-plugin/plugin.json` — bump `version` here before packaging.
+**Version bump (release):** the version lives in **4 manifests / 6 fields** — all must be bumped together before packaging:
+
+- `.claude-plugin/plugin.json` — `version` (read when this repo is used as a plugin directly)
+- `.claude-plugin/marketplace.json` — `version` and `plugins[0].version`
+- `packaging/spec-coexist/.claude-plugin/plugin.json` — `version` (names the tarball)
+- `packaging/spec-coexist/.claude-plugin/marketplace.json` — `version` and `plugins[0].version`
+
+Check with: `grep -rn '"version"' .claude-plugin/ packaging/spec-coexist/.claude-plugin/`
 
 ## Architecture
 
