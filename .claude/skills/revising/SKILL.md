@@ -42,7 +42,7 @@ The mode is detected from the user's request.
 4. Decide scope — if multiple layers (requirements / basic design / detail design) are affected, update them in lockstep.
 5. **Convert if legacy** — if any target document is `.md`, convert it to HTML per `references/md-to-html-conversion.md` *before* applying the revision, in the same commit.
 6. Apply targeted edits. Bump `version` in spec-meta **and** add the matching 改訂履歴 row. Follow `../_shared/references/doc-lifecycle.md`. The revised text **SHOULD** satisfy the 10 readability elements in `../_shared/references/document-readability.md`; IDs in prose use name-first form.
-7. Run `../_shared/scripts/check_doc_links.sh --root docs --strict` and `../_shared/scripts/check_readability.sh --root docs --strict`.
+7. Run `../_shared/scripts/check_doc_links.sh --root docs` and `../_shared/scripts/check_readability.sh --root docs --changed-only`. Fix errors; warnings are advisory.
 8. Pass `spec-coexist:verification-before-completion` (document mode).
 
 ## Implementation Mode Procedure

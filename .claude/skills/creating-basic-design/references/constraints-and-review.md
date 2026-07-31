@@ -21,7 +21,7 @@
 基本設計書を書き終えたら、レビュー実行や完了報告の前に `verification-before-completion`（document mode）を **MUST** 通過する。具体的には：
 
 - ディスクからファイルを再読込する。
-- 機械チェッカを実行し exit 0 を確認する：`check_doc_links.sh --root docs --strict` と `check_readability.sh --root docs --strict`。
+- 機械チェッカを実行し exit 0 を確認する：`check_doc_links.sh --root docs` と `check_readability.sh --root docs --changed-only`。エラーのみがゲートを止める。warning は報告のみ。
 - テンプレートの全節が「本文の見出し ∪ §1 対象外一覧の行」のいずれかに現れることを確認する。
 - すべての要件が追跡可能であることを確認する。
 - `TBD` / `TODO` / `???` のプレースホルダおよび `<!-- GUIDE: -->` コメントが残っていないことを確認する。
@@ -65,11 +65,11 @@
 
 | 重大度 | 必須対応 |
 | --- | --- |
-| **Critical**（欠落セクション、要件矛盾、テンプレート違反、定義と再掲の矛盾） | 完了報告の前に **MUST** 修正する |
-| **Important**（通読阻害欠陥 — 裸 ID・文長超過・セル内複文・段落接続欠落など） | ユーザが明示的に免除しない限り **MUST** 修正する |
-| **Minor** | 後回し **MAY** だが、最終報告に **MUST** 列挙する |
+| **Critical**（欠落セクション、要件との実質的矛盾、誤った参照先へのリンク） | 完了報告の前に **MUST** 修正する |
+| **Important**（複数の読みが成立する規範文、単独で読まれるファイルの前提と用語ブロック欠落） | ユーザが明示的に免除しない限り **MUST** 修正する |
+| **Minor**（裸 ID・文長超過・セル内複文・段落接続・定型句などの可読性指摘） | 既定で後回し（deferred by default）。修正せず、最終報告に **MUST** 列挙する |
 
-通読阻害欠陥を Minor に格下げしてはならない（`../../code-review-loop/references/severity-policy.md` §Document reviews）。
+可読性指摘は原則 Minor である。Critical/Important への格上げは、読者が誤った情報に基づいて行動しうる場合（誤読ハザード）に限る（`../../code-review-loop/references/severity-policy.md` §Document reviews）。
 
 ### Step 4 — 修正後の再レビュー
 

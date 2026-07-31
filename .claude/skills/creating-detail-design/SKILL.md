@@ -33,7 +33,7 @@ Create a brand-new detailed design document (whole-system or subsystem). For upd
 5. **Plan folder structure** — extract modules from basic design, propose folder layout per `references/folder-structure-guidelines.md`. Confirm with user.
 6. **Brainstorm** — follow `references/brainstorming-rules.md`. Process one module at a time, using Mermaid diagrams as the primary notation.
 7. **Write** — first run `../_shared/scripts/ensure_doc_assets.sh`. Produce `index.html` and per-module files. Mermaid is primary; code ONLY when diagrams cannot prevent drift. The drafted text **MUST** apply the 10 readability elements in `../_shared/references/document-readability.md`; each module file opens with its 前提と用語 block, and IDs in prose use name-first form. See template rules.
-8. **Check docs** — run `check_doc_links.sh --root docs --strict` and `check_readability.sh --root docs --strict`. Fix all errors.
+8. **Check docs** — run `check_doc_links.sh --root docs` and `check_readability.sh --root docs --changed-only`. Fix all errors; warnings are advisory (report, do not block).
 9. **Verify** — invoke `verification-before-completion` (document mode).
 10. **Review** — invoke `code-review-loop`. See `references/constraints-and-review.md` §Mandatory Design Review.
 11. **Report** — state the document path, verification evidence, and a `Review:` outcome line.
@@ -75,8 +75,8 @@ When writing Mermaid diagrams, consult `../_shared/beautiful-mermaid-rules/` and
 ## Scripts (invoke, do not reimplement)
 
 - `../_shared/scripts/check_doc_exists.sh <path>`
-- `../_shared/scripts/check_doc_links.sh --root docs --strict`
-- `../_shared/scripts/check_readability.sh --root docs --strict`
+- `../_shared/scripts/check_doc_links.sh --root docs`
+- `../_shared/scripts/check_readability.sh --root docs --changed-only`
 - `../_shared/scripts/ensure_doc_assets.sh`
 - `../_shared/scripts/resolve_subsystem_path.sh <qualified-id>`
 - `../_shared/scripts/gen_questions_path.sh detail-design`

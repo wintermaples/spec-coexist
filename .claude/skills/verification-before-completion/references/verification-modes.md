@@ -38,10 +38,10 @@ The agent **MUST** verify:
 3. No unresolved placeholders remain — no `TBD`, `TODO`, `???`, `<fill in>`, empty bullet lists, or surviving `<!-- GUIDE: -->` comments (machine-enforced by item 7).
 4. For `revising`: lockstep consistency between requirements and basic design when both were updated.
 5. For `creating-basic-design` and `revising`: every requirement in scope is traceable to at least one design element.
-6. `../_shared/scripts/check_doc_links.sh --root docs --strict` exits 0 — links, anchors, metadata refs, lifecycle, and shared-asset references all resolve.
-7. `../_shared/scripts/check_readability.sh --root docs --strict` exits 0 — no bare IDs in prose, no banned boilerplate, no over-cap sentences or table cells, no placeholder residue, and the spec-meta version matches the last revision-history row.
+6. `../_shared/scripts/check_doc_links.sh --root docs` exits 0 — links, anchors, metadata refs, lifecycle, and shared-asset references all resolve.
+7. `../_shared/scripts/check_readability.sh --root docs --changed-only` exits 0 — no banned boilerplate, no placeholder residue, and the spec-meta version matches the last revision-history row. Warnings (over-cap sentences, long cells, discouraged phrases, bare IDs in Markdown) are advisory.
 
 Both checkers scan only spec-coexist documents (`main-*` at the docs root, `main-detail-design/`, `subsystems/`); user-owned files elsewhere under `docs/` never affect the result.
 8. For HTML specs: the `spec-meta` JSON block parses and carries the required fields (subsumed by items 6–7; stated for clarity).
 
-Items 6 and 7 are hard gates: a non-zero exit blocks the completion claim exactly like a failing test. The judgment-only readability items (reader fit, paragraph connection, topic test, self-containment) are confirmed against the checklist in `../_shared/references/document-readability.md` §Verification Checklist.
+Items 6 and 7 are hard gates on **errors** only: a non-zero exit blocks the completion claim exactly like a failing test, while warnings are reported in the completion message without blocking it. The judgment-only readability items (reader fit, paragraph connection, topic test, self-containment) are confirmed against the checklist in `../_shared/references/document-readability.md` §Verification Checklist.

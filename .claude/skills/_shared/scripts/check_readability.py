@@ -22,6 +22,7 @@ Usage:
     python check_readability.py [--root docs] [--strict] [--json]
                                 [--config FILE] [--check-symbols]
                                 [--include-fixtures]
+                                [--changed-only] [--base REF]
 
 Exit codes:
     0  no errors (warnings allowed unless --strict)
@@ -34,6 +35,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from dataclasses import dataclass, asdict
 from html.parser import HTMLParser
@@ -361,6 +363,23 @@ def check_md(path: Path, text: str, config: dict,
             check_prose_text(node, config, findings, path, id_re, is_html=False)
 
 
+def git_changed_files(root: Path, base: str | None) -> set[Path] | None:
+    """Absolute paths of files changed vs. `base` (default HEAD), plus
+    untracked files. Returns None when `root` is not inside a git work tree."""
+    def run(cwd: Path, *cmd: str) -> list[str]:
+        out = subprocess.run(["git", "-C", str(cwd), *cmd],
+                             capture_output=True, text=True, check=True)
+        return [ln for ln in out.stdout.splitlines() if ln]
+    try:
+        toplevel = Path(run(root, "rev-parse", "--show-toplevel")[0])
+        # Both commands run from the toplevel so every path is toplevel-relative.
+        changed = run(toplevel, "diff", "--name-only", base or "HEAD", "--")
+        untracked = run(toplevel, "ls-files", "--others", "--exclude-standard")
+    except (subprocess.CalledProcessError, FileNotFoundError, IndexError):
+        return None
+    return {(toplevel / p).resolve() for p in set(changed) | set(untracked)}
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="spec-coexist readability checker")
     ap.add_argument("--root", default="docs", help="root directory to scan (default: docs)")
@@ -372,6 +391,12 @@ def main(argv: list[str]) -> int:
                          "(enable after full HTML migration)")
     ap.add_argument("--include-fixtures", action="store_true",
                     help="also scan intentional bad-data test fixtures")
+    ap.add_argument("--changed-only", action="store_true",
+                    help="scan only documents changed vs. --base (default HEAD) "
+                         "plus untracked files, instead of the whole tree")
+    ap.add_argument("--base", default=None,
+                    help="git ref to diff against for --changed-only "
+                         "(default: HEAD, i.e. uncommitted changes)")
     args = ap.parse_args(argv)
 
     root = Path(args.root).resolve()
@@ -394,6 +419,14 @@ def main(argv: list[str]) -> int:
             "NO_DOCS_SCANNED", "warning", str(root), 0,
             "no spec documents (*.md / *.html) found under root — "
             "the checker verified nothing"))
+
+    if args.changed_only:
+        changed = git_changed_files(root, args.base)
+        if changed is None:
+            print("check_readability: --changed-only requires a git work tree; "
+                  "scanning the whole tree instead", file=sys.stderr)
+        else:
+            doc_files = [p for p in doc_files if Path(p).resolve() in changed]
 
     defined_anchors: set[str] = set()
     referenced_ids: set[str] = set()

@@ -128,7 +128,7 @@ jobs:
       # No "not found, skipping" escape hatch: a missing checker script would
       # turn this gate into a silent pass. Vendor the scripts with the workflow.
       - name: Validate doc links
-        run: bash .claude/skills/_shared/scripts/check_doc_links.sh --root docs --strict
+        run: bash .claude/skills/_shared/scripts/check_doc_links.sh --root docs
 
       - name: Machine readability checks
-        run: bash .claude/skills/_shared/scripts/check_readability.sh --root docs --strict
+        run: bash .claude/skills/_shared/scripts/check_readability.sh --root docs

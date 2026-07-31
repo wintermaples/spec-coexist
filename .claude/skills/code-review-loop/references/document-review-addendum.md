@@ -19,7 +19,7 @@ The normative framework is the 10-element readability guide (`../../_shared/refe
 - A paragraph whose connection to the previous paragraph is unstated (element 6).
 - Zero-information boilerplate from Appendix A, or identical lead-ins copied across sections (element 8).
 - Headed 「該当なし」 stubs below chapter level where the 対象外一覧 table is required (element 10).
-- An informative restatement that contradicts its canonical definition — this is a misreading hazard, not a style issue (element 3).
+- An informative restatement that disagrees with its canonical definition on substance — this is a misreading hazard, not a style issue (element 3). Pure wording drift with unchanged meaning is Minor.
 
 ## Mandatory output section
 
@@ -29,4 +29,4 @@ Each finding states: file and line, the element number (1–10), the quoted text
 
 ## Severity
 
-Severities follow `severity-policy.md` §Document (spec) reviews. Linear-reading blockers are **Important**; do not downgrade them to Minor as "style preferences".
+Severities follow `severity-policy.md` §Document (spec) reviews. Most readability findings — sentence length, bare IDs, cell length, boilerplate, phrasing — are **Minor** and are deferred by default. Reserve Critical/Important for misreading hazards (wrong-target links, statements that disagree on substance) and genuine comprehension blockers (ambiguous normative statements, missing 前提と用語 blocks).

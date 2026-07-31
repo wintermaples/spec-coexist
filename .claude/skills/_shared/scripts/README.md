@@ -34,7 +34,7 @@ Skills **SHOULD NOT** hard-code the `./subsystem_deps.sh` form inside step text,
 |---|---|
 | `build_traceability_matrix.sh` | Generate the REQ-ID → DES-ID → test-ID → code traceability matrix; consumed by `delivery-snapshot`. |
 | `check_doc_exists.sh` | Halt signal if a target doc already exists. |
-| `check_doc_links.sh` | Validate frontmatter refs, body Markdown links, and doc lifecycle rules against `_shared/references/doc-reference-syntax.md`. Flags: `--root <dir>` (default `docs`), `--strict`, `--json`. Exit 1 on errors. |
+| `check_doc_links.sh` | Validate frontmatter refs, body Markdown links, and doc lifecycle rules against `_shared/references/doc-reference-syntax.md`. Flags: `--root <dir>` (default `docs`), `--strict`, `--json`. Exit 1 on errors; warnings are advisory unless `--strict`. |
 | `check_doc_links.py` | Python implementation of the doc-link checker. Invoked by `check_doc_links.sh`; not normally called directly. |
 | `cleanup_worktree.sh` | Remove a worktree + branch with safety checks. |
 | `detect_worktree_conflicts.sh` | Detect file-level conflicts between active parallel worktrees. Exit 0 = clean, exit 1 = conflicts. |

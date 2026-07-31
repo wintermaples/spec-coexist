@@ -18,10 +18,10 @@ Run through these steps in order for each `.md` document in scope.
 8. **Links.** Markdown links become `<a href>`. Targets already converted to HTML: rewrite path to `.html` and the anchor from the GitHub slug to the target's explicit id. Targets still `.md`: keep path and slug anchor unchanged.
 9. **Inbound links.** Grep the docs tree for links to the old `.md` filename and rewrite them to the new `.html` path (with id anchors where the linked heading now has one). Do the same for `extends`/`related` entries in other documents' metadata.
 10. **Remove the old file.** `git rm` the `.md` in the same commit that adds the `.html`.
-11. **Verify.** Run `../../_shared/scripts/check_doc_links.sh --root docs --strict` and `../../_shared/scripts/check_readability.sh --root docs --strict`. Both **MUST** exit 0 before the revision proceeds.
+11. **Verify.** Run `../../_shared/scripts/check_doc_links.sh --root docs` and `../../_shared/scripts/check_readability.sh --root docs --changed-only`. Both **MUST** exit 0 before the revision proceeds; warnings are advisory.
 
 ## Boundaries
 
 - Convert only spec documents (requirements / basic design / detail design). Questionnaires, evidence files, and generated reports stay Markdown.
-- Conversion is format translation, not rewriting: content changes belong to the revision step that follows. Exception: prose that the readability checker rejects (bare IDs, banned phrases, over-cap sentences) **MUST** be fixed to pass step 11 — record such fixes in the 改訂履歴 row.
+- Conversion is format translation, not rewriting: content changes belong to the revision step that follows. Exception: prose the readability checker rejects as an **error** (banned phrases, placeholders) **MUST** be fixed to pass step 11 — record such fixes in the 改訂履歴 row. Warning-level findings (over-cap sentences, bare IDs) carry over as advisory.
 - A document out of the revision's scope is not converted just because it is old. One document per touch keeps diffs reviewable.

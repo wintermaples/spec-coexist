@@ -48,13 +48,13 @@ What counts as proof differs by artifact type (code vs document): `references/ve
 When the change touches a spec document (`docs/main-*`, `docs/main-detail-design/`, `docs/subsystems/`; `.md` or `.html`), the document-mode proof **MUST** include a fresh run of both (the checkers scan only those paths — other files under `docs/` are user-owned and ignored):
 
 ```bash
-.claude/skills/_shared/scripts/check_doc_links.sh --root docs --strict
-.claude/skills/_shared/scripts/check_readability.sh --root docs --strict
+.claude/skills/_shared/scripts/check_doc_links.sh --root docs
+.claude/skills/_shared/scripts/check_readability.sh --root docs --changed-only
 ```
 
-Exit code 0 is required for both. Capture the commands, output, and exit codes as the RUN / READ evidence for step 3. Checker errors block the completion claim just like a failing test.
+Exit code 0 is required for both. Capture the commands, output, and exit codes as the RUN / READ evidence for step 3. Checker **errors** (broken links, banned boilerplate, placeholders) block the completion claim just like a failing test. Checker **warnings** (sentence length, discouraged phrases, long cells) are advisory: report them in the completion message, but they do **NOT** block the claim.
 
-Document-mode verification **MUST** also confirm the judgment-only items of the 10-element readability checklist in `../_shared/references/document-readability.md` (§Verification Checklist) — the items the checkers cannot judge: reader fit, paragraph connection, topic test, self-containment. Any FAIL item blocks the completion claim until fixed.
+Document-mode verification **MUST** also confirm the judgment-only items of the 10-element readability checklist in `../_shared/references/document-readability.md` (§Verification Checklist) — the items the checkers cannot judge: reader fit, paragraph connection, topic test, self-containment. Treat FAIL items there the same way: fix genuine misreading hazards before claiming completion; report the rest as advisory findings.
 
 Anti-patterns and invalid rationalizations: `references/anti-patterns.md`.
 

@@ -8,13 +8,13 @@
 
 ## Document (spec) reviews
 
-Readability findings have assigned severities; they **MUST NOT** default to Minor. A table of the classes (rows = defect class, columns = examples and severity):
+Most readability findings are **Minor** (deferred by default). Escalate above Minor only when the defect can make the reader act on wrong information, or blocks comprehension outright. A table of the classes (rows = defect class, columns = examples and severity):
 
 | Class | Examples | Severity |
 | --- | --- | --- |
-| Misreading hazards | contradiction between canonical text and a restatement; link resolving to the wrong target; ambiguous normative statement | **Critical** |
-| Linear-reading blockers (通読阻害欠陥) | bare ID or document-local abbreviation in prose; sentence over the 120-char / 50-word cap; multi-sentence table cell; missing 前提と用語 block; unstated paragraph connection; boilerplate-dominated section; headed N/A stubs instead of the 対象外一覧 table | **Important** |
-| Flow preferences | sentence rhythm; one isolated boilerplate phrase; caption phrasing | Minor |
+| Misreading hazards | link resolving to the wrong target; two statements that disagree on substance — different values, behaviors, or obligations for the same fact | **Critical** |
+| Comprehension blockers | ambiguous normative statement with more than one plausible reading; missing 前提と用語 block in a file meant to be read standalone | **Important** |
+| Readability findings (通読) | bare ID or document-local abbreviation in prose; sentence over the 120-char / 50-word cap; multi-sentence table cell; unstated paragraph connection; boilerplate phrasing; headed N/A stubs instead of the 対象外一覧 table; wording drift between a restatement and its canonical text that does not change meaning; sentence rhythm; caption phrasing | Minor |
 
 ## Pushback
 

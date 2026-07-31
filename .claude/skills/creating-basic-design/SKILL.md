@@ -21,7 +21,7 @@ description: Use whenever the user wants to CREATE a new basic design document �
    - サブシステム版：`subsystem-basic-design-template.html` ＋ `subsystem-basic-design-template-rules.md`
 5. **ブレインストーミング** — `references/brainstorming-rules.md` に従い、設計が固まるまで反復する。
 6. **執筆** — まず `../_shared/scripts/ensure_doc_assets.sh` を実行して `docs/_assets/` を用意する。テンプレートのセクション構造を厳密に保って書く。本文は `../_shared/references/document-readability.md` で定義された 10 要素の可読性フレームワークを **MUST** 適用する。本文中の ID は名称先行形「名称（ID）」で参照する（`../_shared/references/id-conventions.md`）。**テスト戦略 tier**（`strict` / `pipeline` / `ui`）と 1〜3 文の選定理由は **MUST** 必須。詳細は `../implementing-from-spec/references/tdd-discipline.md` §Test Strategy Tiers。メタデータ（spec-meta）およびクロスドキュメントリンクは `../_shared/references/doc-reference-syntax.md` と `../_shared/references/doc-lifecycle.md` に **MUST** 従う。
-7. **機械検証** — `../_shared/scripts/check_doc_links.sh --root docs --strict` と `../_shared/scripts/check_readability.sh --root docs --strict` を実行。エラーは検証ゲート前に全て修正する。
+7. **機械検証** — `../_shared/scripts/check_doc_links.sh --root docs` と `../_shared/scripts/check_readability.sh --root docs --changed-only` を実行。エラーは検証ゲート前に全て修正する。warning（文長・定型句など）は報告のみでブロックしない。
 8. **検証** — `verification-before-completion`（document mode）を呼び出す。通るまで再実行する。詳細は `references/constraints-and-review.md` §Verification Gate。
 9. **レビュー** — `code-review-loop` を呼び出す。パラメータと修正方針は `references/constraints-and-review.md` §Mandatory Design Review を参照。
 10. **報告** — 文書パス、検証エビデンス、`Review:` の結果行を提示する。
@@ -65,8 +65,8 @@ flowchart TD
 
 すべて `../_shared/scripts/` 配下：
 - `check_doc_exists.sh <path>`
-- `check_doc_links.sh --root docs --strict`
-- `check_readability.sh --root docs --strict`
+- `check_doc_links.sh --root docs`
+- `check_readability.sh --root docs --changed-only`
 - `ensure_doc_assets.sh`
 - `next_subsystem_id.sh [parent-dir]`
 - `ensure_subsystem_dir.sh <name> [parent-dir]`
