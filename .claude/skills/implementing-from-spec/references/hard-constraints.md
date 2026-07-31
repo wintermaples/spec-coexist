@@ -29,9 +29,9 @@ This is a **soft gate**, not a hard halt:
 - **If present:** read all files in the `detail-design/` directory. Use the detailed design as additional implementation input alongside the basic design. The detailed design's sequence diagrams, state transitions, interface contracts, and processing flows **SHOULD** be reflected in the implementation plan.
 - **If absent:** display a clear warning to the user:
 
-  > ⚠ 詳細設計書 (`detail-design/index.html`) が見つかりません。詳細設計なしで実装を進めると、設計意図から乖離するリスクがあります。
-  > (a) 詳細設計なしで続行する
-  > (b) 先に詳細設計を作成する → `spec-coexist:creating-detail-design`
+  > ⚠ No detailed design document (`detail-design/index.html`) found. Implementing without a detailed design risks drifting from the design intent.
+  > (a) Continue without a detailed design
+  > (b) Create the detailed design first → `spec-coexist:creating-detail-design`
 
   The user **MAY** choose to proceed without a detailed design. The agent **MUST NOT** halt or refuse to continue if the user chooses (a). If the user chooses (b), redirect to `spec-coexist:creating-detail-design` and halt this skill.
 

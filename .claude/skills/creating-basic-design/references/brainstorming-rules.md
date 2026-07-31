@@ -1,53 +1,53 @@
-# ブレインストーミング・ルール
+# Brainstorming Rules
 
-`creating-basic-design` のブレインストーミング段階で適用するルール。
+These rules apply during the brainstorming phase of `creating-basic-design`.
 
-## 1 メッセージ 1 質問
+## One Question Per Message
 
-1 メッセージにつき質問はちょうど 1 つ。複数の質問を束ねない。
+Ask exactly one question per message. Never bundle multiple questions.
 
-## 質問の形式
+## Question Format
 
-- **多肢選択（A / B / C）を優先する。** ユーザの認知負荷を下げ、回答の曖昧さを減らせる。
-- **オープン質問は MAY。** 回答空間が本当に開いているとき（例：「中核となるユーザ目標は何か？」）に限り使う。
+- **Prefer multiple-choice** options (A / B / C) — they lower the user's cognitive load and produce unambiguous answers.
+- **Open-ended questions MAY be used** when the answer space is genuinely open (e.g. "What is the core user goal?").
 
-## 未回答の質問が多くなったとき
+## Handling Many Pending Questions
 
-未回答の質問が約 4〜5 個を超えたら、1 つずつ聞かずにファイルへまとめて書き出す：
+When the number of pending questions grows beyond ~4–5, write them all to a file instead of asking one by one:
 
 ```bash
 path=$(.claude/skills/_shared/scripts/gen_questions_path.sh basic-design)
 # Write all remaining questions to $path, then HALT.
 ```
 
-ユーザにファイルパスを伝え、回答が完了したと確認されるまで **HALT** する。完了後にインライン応答を再開する。
+Tell the user the file path and **HALT** until they confirm the questions have been answered. Then resume inline dialogue.
 
-未回答が少数なら、ファイル化せずインラインで続けてよい。
+When pending questions are few, continue inline without writing a file.
 
 ## Visual Companion
 
-運用詳細は `../_shared/references/visual-companion.md` を参照する。
+Consult `../_shared/references/visual-companion.md` for full operating instructions.
 
-**使うのはいつか：** 次の質問が本質的に視覚情報を要するとき（UI レイアウト、ワイヤーフレーム、アーキテクチャ図、画面フロー）に限る。スコープ・文言・API のトレードオフのような概念的な質問は通常のターミナルで扱う。
+**When to use it:** only when the next question is fundamentally visual — UI layouts, wireframes, architecture diagrams, screen flows. Conceptual questions about scope, wording, or API trade-offs stay in plain terminal mode.
 
-**同意取得：** 同意確認は 1 回だけ、他の質問を含まない単独メッセージで行う：
+**Consent:** request consent exactly once, in its own standalone message with no other questions:
 
 > I'd like to switch into Visual Companion mode for the next few questions because they're about screen layout. Is that okay? (yes / no)
 
-ユーザが断った場合は、以降のセッションも通常のターミナルで継続する。
+If the user declines, continue the rest of the session in plain terminal mode.
 
-**起動コマンド：**
+**Launch command:**
 ```bash
 .claude/skills/_shared/scripts/start_visual_server.sh <project-dir>
 ```
 
-出力された `screen_dir`、`state_dir`、`url`、`pid` を取得して記憶する。
+Capture and remember the emitted `screen_dir`, `state_dir`, `url`, and `pid`.
 
-## 設計が固まった判定
+## Design Solidified?
 
-以下がすべて満たされるまでブレインストーミングを継続する：
+Continue the brainstorming loop until **all** of the following are true:
 
-- 対象スコープ（全体版 vs サブシステム版）が確定している。
-- `docs/main-requirements.html`（またはサブシステム要件）の各要件に、少なくとも仮置きの設計判断が紐付いている。
-- 文書の執筆を妨げる未解決の質問が残っていない。
-- 非機能要件（性能、セキュリティ、可用性）に高レベルの方針が示されている。
+- The target scope (whole-system vs subsystem) is settled.
+- Every requirement in `docs/main-requirements.html` (or the subsystem requirements) has at least a tentative design decision attached.
+- No open questions remain that would block writing the document.
+- Non-functional requirements (performance, security, availability) have a high-level approach stated.

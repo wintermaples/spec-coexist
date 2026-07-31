@@ -18,6 +18,10 @@ Walk this checklist before step 10 (verification). Any unchecked item **MUST** b
 - [ ] Body (everything after the closing `---`) is ≤ 80 lines, including blank lines.
 - [ ] No consecutive prose block exceeds 3 paragraphs before a list / diagram / link breaks it.
 
+## Body language
+
+- [ ] Body prose and `references/*.md` prose are written in English (§C8). Japanese remains only for: description trigger phrases, ja-template heading literals, detection-target vocabulary lists, and example user utterances.
+
 ## Structure
 
 - [ ] Body contains `# {{skill-name}}` as the first heading.

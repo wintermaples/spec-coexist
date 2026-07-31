@@ -6,7 +6,6 @@ description: |
   T0 (trivial) / T1 (small) / T2 (medium) / T3 (large) and invokes only the skills that
   tier requires. Trigger on any message that involves code changes, spec work, debugging,
   or development tasks in this repo. Users may override with `tier:T0`–`tier:T3` prefix.
-  タスクのティア分類を行い、必要最小限のスキルだけを起動するルーター。
   This skill is self-contained and MUST NOT delegate to any `superpowers:*` skill.
 ---
 

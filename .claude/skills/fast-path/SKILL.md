@@ -2,9 +2,9 @@
 name: fast-path
 user-invocable: true
 description: |
-  T0/T1 タスク専用の最短経路スキル。spec 文書を一切要求せず、必要最小限のプロセスだけを通す。
-  T0 (typo, rename, ≤10行) は直接編集、T1 (単一関数追加, バグ修正) は TDD + verification のみ。
   Use for trivial and small tasks: typo fixes, renames, single-function additions, bug fixes.
+  Requires no spec documents; runs only the minimum viable process for the tier —
+  T0 (typo, rename, ≤10 lines) is a direct edit; T1 (single-function addition, bug fix) is TDD + verification only.
   Trigger on "tier:T0", "tier:T1", "ちょっとした修正", "typo直して", "quick fix", "small change",
   "この関数を追加", "バグ修正". Do NOT trigger on T2/T3 tasks or anything requiring spec documents.
   This skill is self-contained and MUST NOT delegate to any `superpowers:*` skill.
