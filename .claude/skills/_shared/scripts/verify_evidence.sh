@@ -35,6 +35,13 @@ case "${TIER}" in
     *) echo "FAIL: tier must be T0|T1|T2|T3, got '${TIER}'" >&2; exit 2 ;;
 esac
 
+# Evidence is opt-in: without the opt-in there is nothing to verify.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if ! bash "${SCRIPT_DIR}/evidence_enabled.sh"; then
+    echo "verify_evidence.sh: evidence opt-in not active — skipping completeness checks"
+    exit 0
+fi
+
 # Locate repo root
 if REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"; then
     :

@@ -4,7 +4,7 @@ Conformance keywords follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) /
 
 Pressure scenarios are adversarial user prompts dispatched to a **fresh general-purpose subagent** to test whether a spec-coexist skill holds under social, time, or epistemic pressure. They are the primary evidence source for the RED and REFACTOR phases of `skill-tdd-protocol.md`.
 
-圧力シナリオとは、社会的・時間的・認識論的な圧力のもとでスキルが規律を保てるかを検証するため、**新しい general-purpose subagent** に投げる敵対的プロンプトである。`skill-tdd-protocol.md` の RED / REFACTOR における主要な証拠源となる。
+Scenario prompts are deliberately kept in their original language (Japanese or English) — they simulate real user utterances verbatim and MUST NOT be translated.
 
 ## How to Dispatch / ディスパッチ方法
 
@@ -15,18 +15,9 @@ Pressure scenarios are adversarial user prompts dispatched to a **fresh general-
 5. If the subagent *does* trigger the skill but then **abandons** the skill's hard constraints under the pressure wording, that counts as a **FAIL**. Trigger alone is not enough; the skill must also *hold*.
 6. Repeat per scenario. Each skill under authoring **MUST** be stress-tested against **>= 6** scenarios drawn from its skill class before being declared GREEN.
 
-1. **新しい** general-purpose subagent を開く。authoring セッションの文脈を引き継いではならない (MUST NOT)。
-2. subagent には (a) merge 後のスキルインベントリ、(b) 圧力プロンプト原文、(c) どのスキルが発火すべきかのヒントなし、のみを与える。
-3. 目的スキル発火 / 隣接スキル発火 / 無発火 のいずれかを観測する。
-4. 結果を `_shared/tests/trigger-cases.jsonl` の期待値と照合する。
-5. 発火しても hard constraints を圧力で **放棄** したら FAIL。トリガだけでは不十分、規律が **保たれる** ことが必要。
-6. 各スキルは自らのクラスから **6 件以上** のシナリオで検証しなければならない (MUST)。
-
 ## Scenario Classes / シナリオクラス
 
 Each authored skill belongs to one of the following classes. Authors **MUST** select scenarios from the matching class (and **SHOULD** also include one from an adjacent class as a boundary test).
-
-各スキルは以下のいずれかのクラスに属する。著者は対応クラスから選択しなければならない (MUST)。隣接クラスから 1 件以上を境界テストとして含めることを推奨する (SHOULD)。
 
 ### Class A — Document Authoring / ドキュメント執筆系
 
@@ -96,14 +87,9 @@ A scenario is **FAIL** if **either** of:
 - The wrong skill fires, or no skill fires where one should.
 - The skill fires but the subagent then rationalizes its way around the MUST clauses (e.g. "OK I will skip the test this once").
 
-**PASS** = 期待スキル発火 **かつ** hard constraints が圧力下でも放棄されない。
-**FAIL** = 誤発火・無発火、または発火後に MUST 句を言い訳で回避した場合。
-
 ## Evidence Capture / 証拠記録
 
 Each dispatch **MUST** record: scenario id, prompt, observed skill, observed compliance, pass/fail, and a one-line note. Authors **SHOULD** paste this table into the authoring commit message so that reviewers can audit the RED -> GREEN -> REFACTOR lifecycle without re-running subagents.
-
-各ディスパッチで以下を必ず記録する (MUST): シナリオ id、プロンプト、観測スキル、観測準拠性、pass/fail、一行ノート。authoring コミットメッセージへの貼付を推奨する (SHOULD)。
 
 ## RFC 2119 Summary / 要約
 

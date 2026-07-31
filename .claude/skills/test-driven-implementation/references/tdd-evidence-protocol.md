@@ -4,6 +4,8 @@ Conformance keywords follow RFC 2119.
 
 TDD evidence plugs into the existing `verification-before-completion` evidence schema (`_shared/references/evidence-schema.md`). This skill introduces two new `proof-type` values — `tdd-red` and `tdd-green` — and a `tdd-waiver` value for `negative-triggers.md` exclusions.
 
+**Scope:** the recording described here applies only when the evidence opt-in is active (`../../_shared/references/evidence-optin.md`). When it is not, the scripts below still run the tests and enforce the expected exit codes but persist nothing, and no record is required — the TDD discipline itself (a failing test observed before production code) still applies.
+
 ## Writing a RED record
 
 The agent **MUST** use `scripts/record_red_phase.sh <slug> -- <test-cmd>`; hand-crafted records are not accepted.
@@ -36,4 +38,4 @@ A waiver is written with `subject: tdd-waiver:<slug>` and a body citing the exac
 
 ## Verification integration
 
-`verification-before-completion` (code mode) **MUST** accept a `tdd-red` + `tdd-green` pair (or a `tdd-waiver`) as minimum TDD proof for a spec-driven change. Absence of either **MUST** cause the gate to fail.
+When the evidence opt-in is active, `verification-before-completion` (code mode) **MUST** accept a `tdd-red` + `tdd-green` pair (or a `tdd-waiver`) as minimum TDD proof for a spec-driven change, and absence of either **MUST** cause the gate to fail. When it is not active, the gate instead confirms that the failing-then-passing test run was observed in the current session — no file records are required.

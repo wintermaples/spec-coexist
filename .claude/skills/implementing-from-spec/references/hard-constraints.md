@@ -15,7 +15,7 @@ During implementation, the agent **MUST** make minimal, focused changes — only
 
 ## TDD Iron Law
 
-Every production change **MUST** be driven by a failing test observed in the current session and recorded via `_shared/scripts/record_test_failure.sh`. See `references/tdd-discipline.md`. The *unit* of RED observation is set by the basic design's declared **test strategy tier** (`strict` / `pipeline` / `ui`); see `references/tdd-discipline.md` §Test Strategy Tiers. The only legal bypass is a `docs/evidence/tdd-waiver-*.md` file with explicit user acknowledgement, reserved for residue no tier covers. `verification-before-completion` **MUST** HALT if the tier-appropriate evidence (`docs/evidence/red-*.log` plus any tier-required artifacts) or a matching waiver is absent for the claimed work.
+Every production change **MUST** be driven by a failing test observed in the current session. See `references/tdd-discipline.md`. The *unit* of RED observation is set by the basic design's declared **test strategy tier** (`strict` / `pipeline` / `ui`); see `references/tdd-discipline.md` §Test Strategy Tiers. The only legal bypass is an explicitly user-acknowledged waiver, reserved for residue no tier covers. When the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), the failure **MUST** additionally be recorded via `_shared/scripts/record_test_failure.sh`, the waiver **MUST** take the form of a `docs/evidence/tdd-waiver-*.md` file, and `verification-before-completion` **MUST** HALT if the tier-appropriate evidence (`docs/evidence/red-*.log` plus any tier-required artifacts) or a matching waiver is absent for the claimed work; when it is not, skip the recording — the discipline itself (a failing test observed before production code, or an explicit user-acknowledged waiver) still applies.
 
 ## Detail Design Soft Gate
 
@@ -29,9 +29,9 @@ This is a **soft gate**, not a hard halt:
 - **If present:** read all files in the `detail-design/` directory. Use the detailed design as additional implementation input alongside the basic design. The detailed design's sequence diagrams, state transitions, interface contracts, and processing flows **SHOULD** be reflected in the implementation plan.
 - **If absent:** display a clear warning to the user:
 
-  > ⚠ 詳細設計書 (`detail-design/index.html`) が見つかりません。詳細設計なしで実装を進めると、設計意図から乖離するリスクがあります。
-  > (a) 詳細設計なしで続行する
-  > (b) 先に詳細設計を作成する → `spec-coexist:creating-detail-design`
+  > ⚠ No detailed design document (`detail-design/index.html`) found. Implementing without a detailed design risks drifting from the design intent.
+  > (a) Continue without a detailed design
+  > (b) Create the detailed design first → `spec-coexist:creating-detail-design`
 
   The user **MAY** choose to proceed without a detailed design. The agent **MUST NOT** halt or refuse to continue if the user chooses (a). If the user chooses (b), redirect to `spec-coexist:creating-detail-design` and halt this skill.
 
@@ -41,6 +41,6 @@ The basic design document **MUST** declare a `test-strategy` tier (one of `stric
 
 ## Completion Gates (in order)
 
-1. **TDD evidence present** — at least one `docs/evidence/red-*.log` per acceptance criterion, or a documented waiver. No RED, no GREEN.
+1. **TDD discipline satisfied** — every acceptance criterion had a failing test observed before its production code, or an explicitly acknowledged waiver. When the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), this additionally requires at least one `docs/evidence/red-*.log` per acceptance criterion or a documented waiver file. No RED, no GREEN.
 2. **verification-before-completion (code mode)** — fresh full test / type / lint run, read the full output, confirm it matches the claim. Fix and retry until the gate reports PASS with evidence. No completion claim is permitted until this gate passes.
 3. **code-review-loop** — mandatory after the verification gate passes. "Implementation done without review" is **NOT** a valid final state.

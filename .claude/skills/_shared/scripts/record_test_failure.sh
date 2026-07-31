@@ -61,6 +61,14 @@ if [[ ${CODE} -eq 0 ]]; then
     exit 3
 fi
 
+# Evidence recording is opt-in: the RED assertion above always runs, but the
+# log file is only persisted when the opt-in is active.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if ! bash "${SCRIPT_DIR}/evidence_enabled.sh"; then
+    echo "record_test_failure.sh: RED observed (exit ${CODE}); evidence opt-in not active — log not persisted" >&2
+    exit 0
+fi
+
 {
     echo "# RED evidence — ${SUBJECT}"
     echo

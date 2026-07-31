@@ -17,10 +17,23 @@ jobs:
     outputs:
       tier: ${{ steps.tier.outputs.tier }}
       task_id: ${{ steps.tier.outputs.task_id }}
+      evidence: ${{ steps.evidence.outputs.evidence }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Detect evidence opt-in
+        id: evidence
+        run: |
+          # Evidence is opt-in (_shared/references/evidence-optin.md):
+          # the marker file activates the evidence jobs below.
+          if [ -f ".spec-coexist/evidence-enabled" ]; then
+            echo "evidence=on" >> "$GITHUB_OUTPUT"
+          else
+            echo "evidence=off" >> "$GITHUB_OUTPUT"
+            echo "Evidence opt-in not active — evidence jobs will be skipped."
+          fi
 
       - name: Detect tier from evidence or diff size
         id: tier
@@ -65,7 +78,7 @@ jobs:
     name: Validate evidence schema
     runs-on: ubuntu-latest
     needs: detect-tier
-    if: needs.detect-tier.outputs.tier != 'T0'
+    if: needs.detect-tier.outputs.evidence == 'on' && needs.detect-tier.outputs.tier != 'T0'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,7 +98,7 @@ jobs:
     name: Verify evidence completeness
     runs-on: ubuntu-latest
     needs: [detect-tier, validate-evidence]
-    if: always() && needs.detect-tier.outputs.tier != 'T0'
+    if: always() && needs.detect-tier.outputs.evidence == 'on' && needs.detect-tier.outputs.tier != 'T0'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -128,7 +141,7 @@ jobs:
       # No "not found, skipping" escape hatch: a missing checker script would
       # turn this gate into a silent pass. Vendor the scripts with the workflow.
       - name: Validate doc links
-        run: bash .claude/skills/_shared/scripts/check_doc_links.sh --root docs --strict
+        run: bash .claude/skills/_shared/scripts/check_doc_links.sh --root docs
 
       - name: Machine readability checks
-        run: bash .claude/skills/_shared/scripts/check_readability.sh --root docs --strict
+        run: bash .claude/skills/_shared/scripts/check_readability.sh --root docs

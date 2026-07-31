@@ -6,7 +6,6 @@ description: |
   T0 (trivial) / T1 (small) / T2 (medium) / T3 (large) and invokes only the skills that
   tier requires. Trigger on any message that involves code changes, spec work, debugging,
   or development tasks in this repo. Users may override with `tier:T0`–`tier:T3` prefix.
-  タスクのティア分類を行い、必要最小限のスキルだけを起動するルーター。
   This skill is self-contained and MUST NOT delegate to any `superpowers:*` skill.
 ---
 
@@ -85,5 +84,5 @@ flowchart TD
 - `../_shared/references/doc-reference-syntax.md` — cross-document reference syntax
 - `../_shared/references/doc-lifecycle.md` — document lifecycle states
 - `../_shared/references/id-conventions.md` — REQ-ID / DES-ID / test-ID naming rules
-- `../_shared/scripts/check_doc_links.sh` — link + lifecycle + evidence checker
+- `../_shared/scripts/check_doc_links.sh` — link + lifecycle + evidence checker (evidence checks apply only when the evidence opt-in is active — `../_shared/references/evidence-optin.md`)
 - `../_shared/scripts/build_traceability_matrix.sh` — full traceability matrix builder

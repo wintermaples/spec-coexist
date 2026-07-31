@@ -57,7 +57,7 @@ Side paths: `revising` (spec or impl changes), `systematic-debugging` (bugs), `d
 ### Key Invariants
 
 - Skills **must not** update existing spec documents directly — they must route through `revising`
-- All work ≥T1 requires evidence artifacts (dual-write: Markdown under `docs/evidence/`, JSON under `.spec-coexist/evidence/{task_id}/`)
+- Evidence artifacts (dual-write: Markdown under `docs/evidence/`, JSON under `.spec-coexist/evidence/{task_id}/`) are **opt-in** — recorded only when `.spec-coexist/evidence-enabled` exists or `SPEC_COEXIST_EVIDENCE=on` is set (`_shared/references/evidence-optin.md`). Verification (running fresh proof commands before completion claims) always applies regardless
 - Skills are self-contained — they do not delegate to `superpowers:*` skills
 - Traceability chain: REQ-ID → DES-ID → test-ID → code
 

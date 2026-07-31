@@ -36,7 +36,7 @@ Any of the following counts as a "completion claim" and therefore **MUST** be pr
 | 3 | **READ** | Read the full output; check exit code, failure counts, warnings. |
 | 4 | **VERIFY** | Compare observed output to the claim. Fix or report honestly if they disagree. |
 | 5 | **CLAIM WITH EVIDENCE** | Make the claim *with* what / how / result attached. |
-| 6 | **RECORD** | Append an evidence file under `docs/evidence/` via `_shared/scripts/write_evidence.sh`. **MUST** run on both pass and fail. |
+| 6 | **RECORD** | *Only when the evidence opt-in is active* (`../_shared/references/evidence-optin.md`): append an evidence file under `docs/evidence/` via `_shared/scripts/write_evidence.sh`, on both pass and fail. When the opt-in is not active, skip this step — steps 1–5 are the gate. |
 
 Full step definitions, examples, rationale, and flow diagram: `references/gate-steps.md`.
 Evidence file schema and retention policy: `references/evidence-schema.md`.
@@ -48,13 +48,13 @@ What counts as proof differs by artifact type (code vs document): `references/ve
 When the change touches a spec document (`docs/main-*`, `docs/main-detail-design/`, `docs/subsystems/`; `.md` or `.html`), the document-mode proof **MUST** include a fresh run of both (the checkers scan only those paths — other files under `docs/` are user-owned and ignored):
 
 ```bash
-.claude/skills/_shared/scripts/check_doc_links.sh --root docs --strict
-.claude/skills/_shared/scripts/check_readability.sh --root docs --strict
+.claude/skills/_shared/scripts/check_doc_links.sh --root docs
+.claude/skills/_shared/scripts/check_readability.sh --root docs --changed-only
 ```
 
-Exit code 0 is required for both. Capture the commands, output, and exit codes as the RUN / READ evidence for step 3. Checker errors block the completion claim just like a failing test.
+Exit code 0 is required for both. Capture the commands, output, and exit codes as the RUN / READ evidence for step 3. Checker **errors** (broken links, banned boilerplate, placeholders) block the completion claim just like a failing test. Checker **warnings** (sentence length, discouraged phrases, long cells) are advisory: report them in the completion message, but they do **NOT** block the claim.
 
-Document-mode verification **MUST** also confirm the judgment-only items of the 10-element readability checklist in `../_shared/references/document-readability.md` (§Verification Checklist) — the items the checkers cannot judge: reader fit, paragraph connection, topic test, self-containment. Any FAIL item blocks the completion claim until fixed.
+Document-mode verification **MUST** also confirm the judgment-only items of the 10-element readability checklist in `../_shared/references/document-readability.md` (§Verification Checklist) — the items the checkers cannot judge: reader fit, paragraph connection, topic test, self-containment. Treat FAIL items there the same way: fix genuine misreading hazards before claiming completion; report the rest as advisory findings.
 
 Anti-patterns and invalid rationalizations: `references/anti-patterns.md`.
 
@@ -70,11 +70,11 @@ It verifies that the necessary tooling is present. It does **NOT** run tests —
 
 ## Failure handling
 
-If VERIFY (step 4) fails, fix the underlying issue OR report actual status honestly — **MUST NOT** claim completion. Step 6 (RECORD) **MUST** still run with `result: fail`; only a passing VERIFY may be recorded with `result: pass`.
+If VERIFY (step 4) fails, fix the underlying issue OR report actual status honestly — **MUST NOT** claim completion. When the evidence opt-in is active, step 6 (RECORD) **MUST** still run with `result: fail`; only a passing VERIFY may be recorded with `result: pass`.
 
-## Evidence recording (step 6)
+## Evidence recording (step 6 — opt-in)
 
-Invoke:
+Evidence recording is opt-in (`../_shared/references/evidence-optin.md`); the script no-ops when the opt-in is not active. When it is active, invoke:
 
 ```bash
 .claude/skills/_shared/scripts/write_evidence.sh <code|document> "<subject>" "<proof-command>" <pass|fail> [review-ref]

@@ -45,7 +45,7 @@ The text is unambiguous and free of contradictions, with no redundant phrasing o
 
 **Apply when writing:**
 - Avoid vague qualifiers that push interpretation onto the reader: "appropriately", "as needed", "basically", "etc.", "such as". Replace them with concrete conditions, thresholds, or named targets.
-- State each fact **normatively** in exactly one place — the canonical location. At each point of reference, a one-sentence **informative restatement** of the referenced fact is **RECOMMENDED** (e.g., "per the password length minimum (REQ-AUTH-1), at least 12 characters"), so the reader does not have to jump. On any conflict, the canonical location wins. A restatement **MUST NOT** introduce details absent from the canonical text.
+- State each fact **normatively** in exactly one place — the canonical location. At each point of reference, prefer a name-first reference with a link to the canonical location. A one-sentence **informative restatement** (e.g., "per the password length minimum (REQ-AUTH-1), at least 12 characters") **MAY** be added where jumping would genuinely stall the reader — but keep restatements rare: every copy is a place that can drift out of sync. On any conflict, the canonical location wins. A restatement **MUST NOT** introduce details absent from the canonical text.
 - Resolve every `TBD` / `TODO` / `???` placeholder before the verification gate, or move it to an explicit open-issues section.
 
 ### 4. Referentiality (参照性)
@@ -133,7 +133,7 @@ After writing, the agent **MUST** confirm each item below as part of the `verifi
 - [ ] **9 Self-containment** — Files that can be opened alone start with a 前提と用語 block. Delta references carry a one-line gist.
 - [ ] **10 Machine channels** — Bare IDs appear only in key columns, traceability tables, anchors, and metadata. Sub-chapter N/A entries live in the 対象外一覧 table.
 
-If any item is FAIL, fix the document and re-run the checklist from the top. Do not report completion to the user until every item is PASS.
+If any item is FAIL, fix the document and re-check the failed items (plus any item the fix could plausibly have affected). A full top-to-bottom re-run is only needed after large structural edits. Do not report completion to the user until every item is PASS.
 
 ## Scope of Application
 

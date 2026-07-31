@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 — 2026-07-31
+
+### 変更
+
+- **evidence 記録をオプトイン化（既定は無効）。** どのティアでも evidence ファイルは要求されなくなった。記録するには `.spec-coexist/evidence-enabled` マーカーを置くか `SPEC_COEXIST_EVIDENCE=on` を設定する（`off` はマーカーより優先）。判定は新設 `_shared/scripts/evidence_enabled.sh`、ポリシーは新設 `_shared/references/evidence-optin.md` が規定する。記録スクリプト群（`write_evidence.sh` / `write_evidence_json.sh` / `record_test_failure.sh`）は無効時に no-op し、`verify_evidence.sh` は検査をスキップする。規律そのもの（失敗テストの先行観察・完了前の新規検証・自己レビュー）は無条件のまま。`check_doc_links.py` の `EVIDENCE_MISSING`（active REQ-ID 全件への evidence 要求）は `--check-evidence` 指定時のみ発火する。CI テンプレートの evidence ジョブはマーカー存在時のみ実行される。
+- **Minor / Nit / Suggestion は既定で defer。** `code-review-loop` がループ内で修正するのは Critical / Important のみになり、Minor は修正せず最終報告に列挙する（ユーザが明示的に求めた場合のみ修正）。修正しないため Minor 起因の再レビューは発生せず、マージもブロックしない。`sort_feedback_items.sh` が severity ラベルを解析して DEFERRED（report only）グループへ分類する（"Important" が `import` に部分一致して SIMPLE 扱いになる既存バグも修正）。未定義だった Nit / Suggestion の severity 語彙は Minor に統一した。
+- **文書レビューの severity を再調整。** 文長超過・裸 ID・セル内複文・段落接続・定型句などの可読性指摘は Minor が既定になった。Critical は誤読ハザード（誤った参照先へのリンク、実質的に食い違う 2 つの記述）、Important は理解阻害（複数の読みが成立する規範文、単独で読まれるファイルの 前提と用語 欠落）に限定。「Minor への格下げ禁止」条項は削除。矛盾指摘の発生源だった「参照点ごとの再掲推奨」は「原則リンク参照・再掲は最小限（MAY）」に反転した。検証チェックリストの再実行も「FAIL した項目のみ再確認」に緩和。
+- **機械チェッカを警告非ブロック化。** スキルからの `check_doc_links.sh` / `check_readability.sh` 呼び出しで `--strict` を廃止した。error（壊れたリンク・禁止定型句・placeholder 残存）のみがゲートを止め、warning（文長・セル長・「適切に」等の要注意語・裸 ID）は報告のみになる。`check_readability.py` に `--changed-only` / `--base` を追加し、変更・未追跡ファイルだけを走査できるようにした（既存文書の既往違反が毎回再報告されなくなる）。
+- **スキル本文を英語に統一。** 唯一全面日本語だった `creating-basic-design` の SKILL.md と references 2 件、および router の references を英訳した。`fast-path` / `spec-coexist-router` の description に混入していた和文説明を除去（日英トリガー句は維持）。`systematic-debugging` のバイリンガル表は正典形式（JA 列保持・反論と地の文は英語）に統一。日本語のまま残すもの（トリガー句・ja テンプレート見出しリテラル・検出語彙・ユーザ発話例・対訳ペア）は `_meta` ハード制約の新設 §C8「Body language is English」が規定する。
+
 ## 2.1.0 — 2026-07-30
 
 ### 変更

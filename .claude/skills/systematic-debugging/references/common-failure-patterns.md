@@ -2,114 +2,114 @@
 
 Conformance keywords follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) / [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
 
-`anti-patterns.md` が "やってはいけない行動" を列挙するのに対し、このファイルは **debugging session 全体が失敗に至る典型フロー** を扱う。各パターンは次の 3 点セットで記述する:
+Where `anti-patterns.md` enumerates *actions that must not be taken*, this file covers the **typical flows by which an entire debugging session ends in failure**. Each pattern is described as a 3-point set:
 
-1. **Definition / 定義** — そのパターンが何か。
-2. **Detection signal / 検出シグナル** — 自分が陥っていることに気付くための手掛かり。
-3. **Counter-action / 対抗アクション** — 抜け出すために取るべき行動。
+1. **Definition / 定義** — what the pattern is.
+2. **Detection signal / 検出シグナル** — the cues that tell you that you have fallen into it.
+3. **Counter-action / 対抗アクション** — the action to take to get out of it.
 
 ---
 
 ## 1. Fix Masks Symptom / 症状隠蔽型修正
 
-**Definition.** Root cause を理解せずに症状だけを抑え込む修正。例: `try/except: pass`、エラーログの削除、assertion の無効化、default 値で NaN を覆い隠す、等。
+**Definition.** A fix that suppresses only the symptom without understanding the root cause. Examples: `try/except: pass`, deleting error logs, disabling assertions, papering over NaN with a default value, etc.
 
 **Detection signal.**
-- Diff の中に新しい `except`, `ignore`, `silent`, `// eslint-disable`, `# type: ignore` が現れる。
-- Fix 後、「なぜ直ったか」を 1 文で説明できない。
-- 同じファイルの別の caller が同じ症状を出す可能性を検討していない。
+- A new `except`, `ignore`, `silent`, `// eslint-disable`, or `# type: ignore` appears in the diff.
+- After the fix, you cannot explain in one sentence *why* it fixed the problem.
+- You have not considered whether another caller of the same file could exhibit the same symptom.
 
-**Counter-action (MUST).** Hypothesis を立て直し、root cause が特定できるまで fix を revert。`hypothesis-evidence-loop.md` のループに戻る。
+**Counter-action (MUST).** Rebuild the hypothesis and revert the fix until the root cause is identified. Return to the loop in `hypothesis-evidence-loop.md`.
 
 ---
 
 ## 2. No Regression Test / 再発テスト欠落
 
-**Definition.** Root cause は分かったが、同じバグが再発したことを捕まえるテストを追加していない状態で完了宣言する。
+**Definition.** The root cause is understood, but completion is declared without adding a test that would catch the same bug recurring.
 
 **Detection signal.**
-- Fix commit にテストファイルの変更が含まれない。
-- 「後で書く」「今回は急ぎだから」が出た (→ `rationalization-table.md` #2)。
+- The fix commit contains no test file changes.
+- "I'll write it later" or "this one is urgent" came up (→ `rationalization-table.md` #2).
 
-**Counter-action (MUST).** `principles.md` §3 に従い、reproducing test を同一 commit に含める。合理的に追加できない場合は理由を evidence に記録する。
+**Counter-action (MUST).** Per `principles.md` §3, include the reproducing test in the same commit. If it cannot reasonably be added, record the reason (in evidence when the evidence opt-in is active, otherwise in the final report).
 
 ---
 
 ## 3. Premature Celebration / 早期完了宣言
 
-**Definition.** ローカルで 1 回動いた時点で「直った」と宣言する。`verification-before-completion` の fresh run を通していない。
+**Definition.** Declaring "fixed" the moment it works once locally, without a fresh run of `verification-before-completion`.
 
 **Detection signal.**
-- "works now", "fixed it", "should be good" をフレッシュな proof 無しで発言。
-- Evidence ファイルが無い / `proof_hash` が無い。
+- Saying "works now", "fixed it", "should be good" without fresh proof.
+- (When the evidence opt-in is active) No evidence file / no `proof_hash`.
 
-**Counter-action (MUST NOT).** `verification-before-completion` を通すまで "done" を名乗らない。
+**Counter-action (MUST NOT).** Do not claim "done" until `verification-before-completion` has passed.
 
 ---
 
 ## 4. Hypothesis Drift / 仮説漂流
 
-**Definition.** 一つの仮説を検証せずに次々と新しい仮説を試し、結論として何を確かめたかが分からなくなる。
+**Definition.** Trying one new hypothesis after another without verifying any of them, until it is no longer clear what was actually confirmed.
 
 **Detection signal.**
-- Session 内で 3 個以上の仮説が連続して部分検証のまま捨てられる。
-- 「あれ、何を確かめてたんだっけ」が発生する。
+- Within the session, 3 or more hypotheses in a row are abandoned while only partially verified.
+- "Wait, what was I trying to confirm again?" happens.
 
-**Counter-action (MUST).** 仮説 / 実験 / 観察 / 判定の 4 点セットを書き下す (`hypothesis-evidence-loop.md`)。書けない仮説は捨てる。
+**Counter-action (MUST).** Write down the 4-point set: hypothesis / experiment / observation / verdict (`hypothesis-evidence-loop.md`). A hypothesis that cannot be written down gets discarded.
 
 ---
 
 ## 5. Fix-in-the-Wrong-Layer / レイヤ違いの修正
 
-**Definition.** Root cause は下層 (DB schema, config, upstream lib) にあるのに、上層 (UI, handler) でパッチを当てる。
+**Definition.** The root cause is in a lower layer (DB schema, config, upstream lib), but the patch is applied in an upper layer (UI, handler).
 
 **Detection signal.**
-- 同じ bug が別の entry point から再発する可能性を否定できない。
-- Fix が下層のバグを "workaround" している自覚がある。
+- You cannot rule out the same bug recurring through a different entry point.
+- You are aware that the fix is "working around" a lower-layer bug.
 
-**Counter-action (SHOULD).** レイヤを一段下げて fix を再配置する。上層でのみ直す場合、下層 issue を切って link する (MUST link)。
+**Counter-action (SHOULD).** Move the fix one layer down. If fixing only in the upper layer, file an issue for the lower layer and link it (MUST link).
 
 ---
 
 ## 6. Shotgun Debugging / 散弾デバッグ
 
-**Definition.** 一度に複数箇所を変更し、どれが効いたか分からなくなる。
+**Definition.** Changing multiple places at once, so it becomes unclear which change had the effect.
 
 **Detection signal.**
-- 1 つの debugging session の diff が複数の無関係ファイルに渡る。
-- Commit message に "and also fixed" が含まれる。
+- The diff of a single debugging session spans multiple unrelated files.
+- The commit message contains "and also fixed".
 
-**Counter-action (MUST).** Fix は **最小変更**。無関係な修正は別 commit / 別 PR に切り出す。`anti-patterns.md` "This looks suspicious, let me clean it up too." と連動。
+**Counter-action (MUST).** The fix is the **minimal change**. Split unrelated fixes into separate commits / separate PRs. Connects to `anti-patterns.md` "This looks suspicious, let me clean it up too."
 
 ---
 
 ## 7. Survivor-Bias Reasoning / 生存者バイアス推論
 
-**Definition.** 「前回これで直ったから今回もこれだろう」と過去の成功パターンに依存して新しい root cause 探索を怠る。
+**Definition.** Relying on past success patterns — "this fixed it last time, so it must be this again" — and neglecting the search for a new root cause.
 
 **Detection signal.**
-- 「前にも見た」「いつものやつ」が出る (→ `red-flags.md` #4)。
-- Fix が過去 commit の cherry-pick / コピペになる。
+- "I've seen this before" or "it's the usual one" comes up (→ `red-flags.md` #4).
+- The fix turns into a cherry-pick / copy-paste of a past commit.
 
-**Counter-action (MUST).** 症状の一致は仮説の一つでしかない。独立に検証すること。
+**Counter-action (MUST).** A matching symptom is only one hypothesis among others. Verify it independently.
 
 ---
 
 ## 8. Silent Retry Loop / 無音リトライ
 
-**Definition.** `verification-before-completion` が FAIL を返したあと、evidence に `result: fail` を残さず再試行を繰り返す。
+**Definition.** After `verification-before-completion` returns FAIL, retrying repeatedly without recording or reporting the FAIL.
 
 **Detection signal.**
-- `docs/evidence/` に該当 subject の `fail` レコードが無い。
-- Session 履歴上では FAIL → 再試行 → PASS の経路が見える。
+- When the evidence opt-in is active: no `fail` record for the subject under `docs/evidence/`. When it is not: the FAIL never appears in the session report.
+- The session history shows a FAIL → retry → PASS path.
 
-**Counter-action (MUST).** FAIL は **必ず** evidence に残す。Silent retry は `evidence-schema.md` の invariant を破壊する。
+**Counter-action (MUST).** A FAIL **MUST** appear in the report. When the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), it MUST also be recorded in evidence as `result: fail` — a silent retry breaks the invariants of `evidence-schema.md`.
 
 ---
 
-## 使い方 / Usage
+## Usage
 
-- Step 7 (Fix) 前に **全 8 パターンをスキャン** すること (MUST)。
-- ヒットしたら evidence に `proof-type: debug-hypothesis` として pattern ID (1-8) と counter-action の実施結果を記録すること (MUST)。
+- Before Step 7 (Fix), **scan all 8 patterns** (MUST).
+- On a hit, record the pattern ID (1-8) and the outcome of the counter-action (MUST) — as `proof-type: debug-hypothesis` evidence when the evidence opt-in is active, otherwise as in-session debugging notes / the final report.
 
-参照: `references/red-flags.md`, `references/rationalization-table.md`, `references/hypothesis-evidence-loop.md`, `references/anti-patterns.md`.
+See also: `references/red-flags.md`, `references/rationalization-table.md`, `references/hypothesis-evidence-loop.md`, `references/anti-patterns.md`.

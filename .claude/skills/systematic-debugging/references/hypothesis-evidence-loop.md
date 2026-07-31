@@ -2,21 +2,21 @@
 
 Conformance keywords follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) / [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
 
-このファイルは `principles.md` §1 を **実行可能な手順** に落としたもの。`procedure.md` step 3–6 は常にこのループを踏むこと (MUST)。
+This file turns `principles.md` §1 into an **executable procedure**. `procedure.md` steps 3–6 MUST always run through this loop.
 
 ## Invariants / 不変条件
 
-1. **Written hypothesis (MUST).** 仮説は 1 文で明文化されなければならない。口頭 / 内心のままでは仮説として扱わない。
-2. **Prediction before experiment (MUST).** 実験を走らせる前に「成功した場合の出力」と「棄却された場合の出力」を書くこと。書けない実験は実験ではない。
-3. **One hypothesis at a time (MUST).** 並行して複数仮説を動かしてはならない。交絡する (`common-failure-patterns.md` #6 Shotgun)。
-4. **Cheapest experiment first (SHOULD).** 最も安く仮説を落とせる実験を選ぶこと。print log > unit test > full e2e。
-5. **Disproof is a result (MUST record).** 棄却された仮説も evidence に記録すること。棄却履歴が次の仮説の品質を決める。
-6. **Keep/Reject is binary (MUST).** 「部分的に正しい」は **棄却扱い**。分解して新しい仮説を立てる。
-7. **Evidence schema binding (MUST).** 各ループの記録は `proof-type: debug-hypothesis` として `write_evidence.sh` 経由で `docs/evidence/` に残すこと。
+1. **Written hypothesis (MUST).** A hypothesis MUST be stated explicitly in one sentence. A hypothesis that stays verbal / in your head does not count as a hypothesis.
+2. **Prediction before experiment (MUST).** Before running an experiment, write down "the output if it passes" and "the output if it is rejected". An experiment whose predictions cannot be written down is not an experiment.
+3. **One hypothesis at a time (MUST).** Multiple hypotheses MUST NOT be tested in parallel. They confound each other (`common-failure-patterns.md` #6 Shotgun).
+4. **Cheapest experiment first (SHOULD).** Choose the experiment that can falsify the hypothesis at the lowest cost. print log > unit test > full e2e.
+5. **Disproof is a result (MUST record).** Rejected hypotheses MUST be recorded too (in the evidence file when the evidence opt-in is active, otherwise in the in-session debugging notes). The rejection history determines the quality of the next hypothesis.
+6. **Keep/Reject is binary (MUST).** "Partially correct" counts as **rejected**. Decompose it and form new hypotheses.
+7. **Evidence schema binding (MUST when the opt-in is active).** When the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), the record of each loop MUST be written as `proof-type: debug-hypothesis` via `write_evidence.sh` into `docs/evidence/`. When it is not, no file record is made — maintain the canonical record format below within the session instead.
 
 ## Canonical record / 標準記録フォーマット
 
-Evidence body の中に以下のブロックを含めること (MUST):
+The record of each loop (the evidence body when the evidence opt-in is active, otherwise the in-session debugging notes) MUST include the following block:
 
 ```
 ### Hypothesis H<N>
@@ -54,16 +54,16 @@ flowchart TD
 
 ## Termination / 終端条件
 
-ループは以下のいずれか **1 つ** を満たして終わる (MUST satisfy one):
+The loop ends when exactly **one** of the following holds (MUST satisfy one):
 
-- **Root cause identified.** Keep と判定された仮説が症状の全変化を説明しきり、`procedure.md` step 7 に進める状態。
-- **Insufficient data, escalate.** N≥5 回の reject が連続し、新しい仮説が立てられない場合は user にエスカレーションし調査停止を宣言する。Silent stall は禁止 (MUST NOT).
-- **Out of scope, file issue.** Root cause が現 repo 外 (upstream lib, infra 等) にあると判明した場合は issue を切って link する。Workaround を取る場合は `common-failure-patterns.md` #5 の counter-action を適用。
+- **Root cause identified.** A hypothesis with verdict keep fully explains every variation of the symptom, and the session is ready to proceed to `procedure.md` step 7.
+- **Insufficient data, escalate.** After N≥5 consecutive rejects with no new hypothesis available, escalate to the user and declare the investigation halted. A silent stall is forbidden (MUST NOT).
+- **Out of scope, file issue.** If the root cause turns out to lie outside the current repo (upstream lib, infra, etc.), file an issue and link it. If taking a workaround, apply the counter-action of `common-failure-patterns.md` #5.
 
 ## Anti-patterns cross-reference
 
-- Loop をスキップして fix に飛ぶ → `anti-patterns.md` "Let me try changing X"
-- Keep/reject を書かないループ → `common-failure-patterns.md` #4 Hypothesis Drift
-- 1 回通ったら終わり → `common-failure-patterns.md` #3 Premature Celebration
+- Skipping the loop and jumping to a fix → `anti-patterns.md` "Let me try changing X"
+- A loop without a written keep/reject verdict → `common-failure-patterns.md` #4 Hypothesis Drift
+- Stopping after one passing run → `common-failure-patterns.md` #3 Premature Celebration
 
-参照: `references/principles.md`, `references/procedure.md`, `references/red-flags.md`, `references/rationalization-table.md`, `references/common-failure-patterns.md`.
+See also: `references/principles.md`, `references/procedure.md`, `references/red-flags.md`, `references/rationalization-table.md`, `references/common-failure-patterns.md`.

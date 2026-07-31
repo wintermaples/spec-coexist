@@ -27,7 +27,7 @@ agent **MUST** explicitly state one of:
 - `fail: <concise reason>` — at least one question is answered negatively; capture the reason.
 - `n/a: <concise reason>` — the section does not apply (e.g. "no logging added"); capture why.
 
-Silent skips are forbidden. A missing answer is treated as `fail` by the evidence gate.
+Silent skips are forbidden. A missing answer is treated as `fail` (enforced by the evidence gate when the evidence opt-in is active).
 
 ## Step 3 — Classify findings
 
@@ -36,7 +36,8 @@ Each `fail` is assigned a severity from
 
 - **Critical** — must fix in-session. No exceptions.
 - **Important** — must fix in-session. No exceptions.
-- **Minor** — may be deferred with a written one-line rationale in the evidence body.
+- **Minor** — may be deferred with a written one-line rationale in the evidence body (or in the
+  final self-review summary when the evidence opt-in is inactive).
 
 Findings from this self-review **MUST NOT** be forwarded to the reviewer subagent.
 
@@ -51,9 +52,10 @@ Read `red-flags.md`. If any listed rationalization matches the agent's own reaso
 finding "does not really count" or "can wait", the agent **MUST** reject that reasoning and return
 to Step 3.
 
-## Step 6 — Write evidence
+## Step 6 — Record the outcome
 
-Invoke `../../_shared/scripts/write_evidence.sh` with:
+When the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), the agent
+**MUST** invoke `../../_shared/scripts/write_evidence.sh` with:
 
 - `subject` — short description of the change under self-review.
 - `proof-type: self-review` — see
@@ -61,8 +63,13 @@ Invoke `../../_shared/scripts/write_evidence.sh` with:
 - Body — per-file section outcomes, severity of any deferred Minor findings, and the red-flag scan
   result (`clean` or `rejected: <rationalization id>`).
 
+When the opt-in is inactive, no evidence file is written; the same content (per-file section
+outcomes, deferred Minor findings, red-flag scan result) **MUST** be reported in the final
+self-review summary instead.
+
 ## Step 7 — Hand off
 
-Only after the evidence record is written (and `result: pass`) **MAY** the caller invoke
+Only after the outcome is recorded per Step 6 — an evidence record with `result: pass` when the
+evidence opt-in is active, or the in-session summary otherwise — **MAY** the caller invoke
 `spec-coexist:code-review-loop`. The reviewer subagent is told nothing about this
 self-review; it evaluates the diff on its own merits.

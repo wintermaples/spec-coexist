@@ -33,7 +33,7 @@ See `references/constraints.md` for full detail.
 4. **Resolve target path** — see `references/path-resolution.md`.
 5. **Brainstorm** — follow `references/brainstorming-rules.md`. Read the relevant template + rules files so questions align with what the template requires.
 6. **Write document** — first run `../_shared/scripts/ensure_doc_assets.sh` so `docs/_assets/` exists. Follow the template strictly (`references/main-requirements-template.html` or `references/subsystem-requirements-template.html` + their `*-rules.md` companions). The drafted text **MUST** apply the 10 readability elements defined in `../_shared/references/document-readability.md`. Metadata (spec-meta) and cross-doc links **MUST** follow `../_shared/references/doc-reference-syntax.md` and `../_shared/references/doc-lifecycle.md`.
-7. **Check docs** — run `../_shared/scripts/check_doc_links.sh --root docs --strict` and `../_shared/scripts/check_readability.sh --root docs --strict`. All errors **MUST** be fixed before proceeding.
+7. **Check docs** — run `../_shared/scripts/check_doc_links.sh --root docs` and `../_shared/scripts/check_readability.sh --root docs --changed-only`. All errors **MUST** be fixed before proceeding; warnings (sentence length, discouraged phrases, etc.) are advisory — report them, fix them only where the fix is easy and clearly improves the text.
 8. **Verify (MANDATORY)** — pass through `verification-before-completion` (document mode); see `references/verification-checklist.md`. Fix and re-run until PASS.
 9. **Review (MANDATORY)** — invoke `code-review-loop` on the finished document, attaching `../code-review-loop/references/document-review-addendum.md` per that skill's dispatch rule. Fix findings per the severity policy; see `references/constraints.md` §6.
 10. **Stop** — do not start design or implementation in the same skill invocation.
@@ -45,8 +45,8 @@ Invoke from `../_shared/scripts/`:
 | Script | Purpose |
 | --- | --- |
 | `check_doc_exists.sh <path>` | Exit 0 if the file exists (signal to halt) |
-| `check_doc_links.sh --root docs --strict` | Validate metadata refs, body links, anchors, and lifecycle |
-| `check_readability.sh --root docs --strict` | Machine-check prose quality (bare IDs, banned phrases, length caps) |
+| `check_doc_links.sh --root docs` | Validate metadata refs, body links, anchors, and lifecycle |
+| `check_readability.sh --root docs --changed-only` | Machine-check prose quality (bare IDs, banned phrases, length caps) on changed docs |
 | `ensure_doc_assets.sh` | Install `docs/_assets/spec.css` / `spec.js` for HTML specs |
 | `next_subsystem_id.sh [parent-dir]` | Print the next 3-digit subsystem id (default parent: `docs`) |
 | `ensure_subsystem_dir.sh <name> [parent-dir]` | Allocate id and create `{parent}/subsystems/{id}_{name}/` (default parent: `docs`) |

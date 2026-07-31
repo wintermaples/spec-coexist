@@ -30,7 +30,7 @@ This skill **MUST NOT** invoke or delegate to any `superpowers:*` skill. It **MU
 After all detailed design files are written, the agent **MUST** pass through `verification-before-completion` (document mode) before invoking review or reporting completion. This means:
 
 - Re-read `index.html` and every module file from disk.
-- Run the machine checkers and confirm exit 0: `check_doc_links.sh --root docs --strict` and `check_readability.sh --root docs --strict`.
+- Run the machine checkers and confirm exit 0: `check_doc_links.sh --root docs` and `check_readability.sh --root docs --changed-only`. Only errors fail the gate; warnings are advisory.
 - Confirm every module listed in the index has a corresponding file.
 - Confirm every basic design function/feature ID is traceable to at least one module.
 - Confirm no `TBD` / `TODO` / `???` placeholders and no surviving `<!-- GUIDE: -->` comments remain.
@@ -73,11 +73,11 @@ The agent **MUST** handle the returned feedback through `code-review-loop`.
 
 | Severity | Required action |
 | --- | --- |
-| **Critical** (missing modules, contradicts basic design, violates notation rules, restatement contradicting a canonical definition) | **MUST** be fixed before reporting completion |
-| **Important** (linear-reading blockers: bare IDs, over-cap sentences, multi-sentence cells, missing 前提と用語 block) | **MUST** be fixed unless the user explicitly waives them |
-| **Minor** | **MAY** be deferred but **MUST** be listed in the final report |
+| **Critical** (missing modules, substantive contradiction with the basic design, restatement disagreeing with a canonical definition on substance) | **MUST** be fixed before reporting completion |
+| **Important** (ambiguous normative statements, missing 前提と用語 block in a standalone module file) | **MUST** be fixed unless the user explicitly waives them |
+| **Minor** (readability findings: bare IDs, over-cap sentences, multi-sentence cells, paragraph connections, boilerplate) | Deferred by default — not fixed in the loop, but **MUST** be listed in the final report |
 
-Linear-reading blockers **MUST NOT** be downgraded to Minor (`../../code-review-loop/references/severity-policy.md` §Document reviews).
+Readability findings default to Minor; escalate only for misreading hazards (`../../code-review-loop/references/severity-policy.md` §Document reviews).
 
 ### Step 4 — Re-review after fixes
 

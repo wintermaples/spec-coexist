@@ -36,7 +36,7 @@ This SHA is required by the rollback procedure in `partial-failure.md`.
 ## Merge mode
 
 - Use `git merge --no-ff parallel/{id}` so that each integration stays visible as a merge commit. Fast-forward would hide the parallel structure from later archaeology.
-- **MUST NOT** use `git merge --squash`. Squashing destroys the per-worktree `verification-before-completion` evidence linkage.
+- **MUST NOT** use `git merge --squash`. Squashing destroys the per-worktree commit history and `verification-before-completion` linkage (including evidence linkage when the evidence opt-in is active).
 
 ## Runtime conflict detection
 
@@ -46,20 +46,20 @@ After all worktrees complete but **before** starting merges, run:
 _shared/scripts/detect_worktree_conflicts.sh
 ```
 
-If it reports overlapping files, the isolation check had a false negative. **HALT** and record the conflict in `docs/evidence/parallel-conflict-{YYYY-MM-DD}.md` before attempting any merge.
+If it reports overlapping files, the isolation check had a false negative. **HALT** and record the conflict before attempting any merge — in `docs/evidence/parallel-conflict-{YYYY-MM-DD}.md` when the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), otherwise in the report to the user.
 
 ## Conflict handling
 
 If a merge reports a conflict:
 
 1. **HALT** the skill.
-2. Write `docs/evidence/parallel-conflict-{YYYY-MM-DD}.md` containing: the conflicting subsystem pair, the exact files, the line ranges, and a one-line hypothesis of which rule in `isolation-rules.md` should have caught it.
+2. Record the conflict — in `docs/evidence/parallel-conflict-{YYYY-MM-DD}.md` when the evidence opt-in is active, otherwise in the report to the user — containing: the conflicting subsystem pair, the exact files, the line ranges, and a one-line hypothesis of which rule in `isolation-rules.md` should have caught it.
 3. Return control to the user. Do not attempt auto-resolution — the conflict is diagnostic.
 
 ## Post-merge
 
 After all merges succeed:
 
-1. Run the parent-branch test suite once. If it fails, this is a different diagnostic — the isolation was fine but the subsystems together violate an integration invariant. Record as `docs/evidence/parallel-integration-failure-{YYYY-MM-DD}.md`.
+1. Run the parent-branch test suite once. If it fails, this is a different diagnostic — the isolation was fine but the subsystems together violate an integration invariant. Record as `docs/evidence/parallel-integration-failure-{YYYY-MM-DD}.md` when the evidence opt-in is active; otherwise report it to the user directly.
 2. Invoke `spec-coexist:verification-before-completion` on the parent branch as a single aggregate run.
 3. Only then proceed to `cleanup_worktree.sh`.

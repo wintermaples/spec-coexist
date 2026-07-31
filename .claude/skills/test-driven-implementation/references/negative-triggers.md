@@ -2,7 +2,7 @@
 
 Conformance keywords follow RFC 2119.
 
-The Iron Law **MUST NOT** be enforced on changes fully covered by one of the clauses below. When an exclusion is used, the reason **MUST** still be recorded as `tdd-waiver` evidence citing the clause.
+The Iron Law **MUST NOT** be enforced on changes fully covered by one of the clauses below. When an exclusion is used, the reason **MUST** still be stated, citing the clause; when the evidence opt-in is active (`../../_shared/references/evidence-optin.md`) it **MUST** also be recorded as `tdd-waiver` evidence.
 
 ## §Legacy — harness gaps
 

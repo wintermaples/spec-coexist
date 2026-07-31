@@ -1,6 +1,6 @@
 # Verification Evidence Schema
 
-Every successful run of the `verification-before-completion` gate **MUST** leave a record under `docs/evidence/`. The record is the sole audit point: downstream skills (e.g. a future `finishing-subsystem-work`) check its presence as a precondition, and reviewers can grep the directory to reconstruct the "done" history of the repository.
+When the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), every successful run of the `verification-before-completion` gate **MUST** leave a record under `docs/evidence/`; when it is not, no record is written and this schema does not apply — the verification itself (fresh proof commands, full output read) still applies. When recording is active, the record is the sole audit point: downstream skills (e.g. a future `finishing-subsystem-work`) check its presence as a precondition, and reviewers can grep the directory to reconstruct the "done" history of the repository.
 
 Records are written by `_shared/scripts/write_evidence.sh`. Do **not** hand-write them — the script guarantees the filename convention and the hash that matter for correlation.
 
@@ -52,12 +52,12 @@ If the proof pre-dates the last mutating action, re-run before writing evidence.
 
 ## Failure records
 
-When VERIFY fails, the gate **MUST** still write an evidence record with `result: fail`. This matters for two reasons:
+When VERIFY fails while the evidence opt-in is active, the gate **MUST** still write an evidence record with `result: fail`. This matters for two reasons:
 
 1. It prevents silent retry loops — a reviewer can see exactly how many times a claim was attempted before succeeding.
 2. It makes the gate honest: "no record = no attempt" is a useful invariant.
 
-After writing the `fail` record, the gate **MUST NOT** proceed to a completion claim. The caller either fixes the underlying issue and re-invokes the gate, or reports honest failure to the user.
+After a failing VERIFY (recorded or not), the gate **MUST NOT** proceed to a completion claim. The caller either fixes the underlying issue and re-invokes the gate, or reports honest failure to the user.
 
 ## JSON Evidence (WP2)
 
@@ -96,5 +96,5 @@ Evidence records carry a `proof-type` tag in the subject line (and MAY also use 
 
 - `proof-type: tdd-red` — RED phase failure capture written by `test-driven-implementation/scripts/record_red_phase.sh`. Subject: `tdd-red:<slug>`. Records the failing test command and tail of stderr/stdout. Existence of a `tdd-red` record for a slug is a precondition for the matching `tdd-green` record.
 - `proof-type: tdd-green` — GREEN phase pass capture written by `test-driven-implementation/scripts/record_green_phase.sh`. Subject: `tdd-green:<slug>`. The slug **MUST** match a prior `tdd-red` record (or a documented waiver) so RED → GREEN can be correlated.
-- `proof-type: self-review` — written by `spec-coexist:pre-review-self-check` after the implementing agent has walked `code-quality-checklist.md` over its own diff. The evidence body MUST contain per-file section outcomes (`pass` / `fail: reason` / `n/a: reason`) and the red-flag scan result (`clean` or `rejected: #<row>`). A `self-review` record with `result: pass` is a MANDATORY precondition for `spec-coexist:code-review-loop` and for any code-mode `verification-before-completion` pass that follows.
+- `proof-type: self-review` — written by `spec-coexist:pre-review-self-check` after the implementing agent has walked `code-quality-checklist.md` over its own diff. The evidence body MUST contain per-file section outcomes (`pass` / `fail: reason` / `n/a: reason`) and the red-flag scan result (`clean` or `rejected: #<row>`). When the evidence opt-in is active, a `self-review` record with `result: pass` is a MANDATORY precondition for `spec-coexist:code-review-loop` and for any code-mode `verification-before-completion` pass that follows; when it is not, the self-review itself is still performed but no record is required.
 - `proof-type: debug-hypothesis` — written by `systematic-debugging` for each hypothesis evaluated in `references/hypothesis-evidence-loop.md`. Subject: `debug-hypothesis:<bug-slug>:H<N>`. Body **MUST** include the canonical Hypothesis block (statement / predicted PASS / predicted FAIL / experiment / observed / verdict / next / red-flag hits) and any rationalization-table entries that were rebutted.

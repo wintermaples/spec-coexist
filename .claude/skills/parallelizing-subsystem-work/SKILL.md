@@ -43,11 +43,11 @@ Do **NOT** trigger for single-subsystem work (use `spec-coexist:implementing-fro
 3. **Select an independent set.** Per `references/isolation-rules.md`, pick the largest set of subsystems with no mutual edges AND no edges to any file under `docs/main-*`. **HALT** with the violating pair if no valid set of size ≥ 2 exists.
 4. **Confirm the set with the user (HALT).** Present the chosen subsystems, the rejected ones with reasons, and the planned worktree paths. Wait for explicit "proceed".
 5. **Create worktrees.** For each chosen subsystem, run `make_worktree.sh <id>`. If any call fails, **HALT** and roll back previously-created worktrees via `cleanup_worktree.sh`.
-6. **Dispatch agents per worktree.** Per `references/subagent-dispatch.md`, launch one agent per worktree in a single message (concurrent). Each agent runs `implementing-from-spec` + `verification-before-completion` and reports its commit SHA + evidence paths.
+6. **Dispatch agents per worktree.** Per `references/subagent-dispatch.md`, launch one agent per worktree in a single message (concurrent). Each agent runs `implementing-from-spec` + `verification-before-completion` and reports its commit SHA plus, when the evidence opt-in is active (`../_shared/references/evidence-optin.md`), its evidence paths — otherwise a verification summary in its report text.
 7. **Evaluate results.** If any agent failed, follow `references/partial-failure.md` to decide continue vs. halt. Run `detect_worktree_conflicts.sh` before proceeding.
-8. **Consolidate.** Record `PRE_CONSOLIDATION_SHA`. Per `references/consolidation.md`, merge branches in topological order (provider before consumer; ties broken by ascending id). If a merge conflicts, **HALT** and record in `docs/evidence/parallel-conflict-{YYYY-MM-DD}.md`.
+8. **Consolidate.** Record `PRE_CONSOLIDATION_SHA`. Per `references/consolidation.md`, merge branches in topological order (provider before consumer; ties broken by ascending id). If a merge conflicts, **HALT**; when the evidence opt-in is active, record in `docs/evidence/parallel-conflict-{YYYY-MM-DD}.md`, otherwise report the conflict details to the user directly.
 9. **Cleanup.** Run `cleanup_worktree.sh` for each integrated worktree.
-10. **Report.** Emit integrated subsystem list, per-subsystem evidence paths, skipped/failed subsystems, any recorded conflicts, and a `Review:` outcome line.
+10. **Report.** Emit integrated subsystem list, per-subsystem evidence paths (if recorded), skipped/failed subsystems, any conflicts, and a `Review:` outcome line.
 
 ## Hard Constraints
 

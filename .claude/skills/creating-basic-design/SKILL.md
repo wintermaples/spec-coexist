@@ -6,27 +6,29 @@ description: Use whenever the user wants to CREATE a new basic design document �
 
 # creating-basic-design
 
-## トリガー条件
+Conformance keywords follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) / [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
 
-新規の基本設計書（全体版またはサブシステム版）を作成するときに起動する。既存文書の更新には起動しない — その用途は `spec-coexist:revising` を使う。
+## When to Trigger
 
-## 実行手順
+Create a brand-new basic design document (whole-system or subsystem). Do NOT trigger for updates to existing documents — use `spec-coexist:revising` instead.
 
-0. **ロケール解決** — `../_shared/templates/README.md` を適用する。`ja` は本スキルの `references/`、`en` は `../_shared/templates/en/` からテンプレートを読み込む。解決後のロケールを記録し、以降のテンプレート読込で一貫して使う。
-1. **ガード** — `check_doc_exists.sh docs/main-requirements.html` を実行。存在しなければ HALT。詳細は `references/constraints-and-review.md`。
-2. **要件読み込み** — `docs/main-requirements.html`（レガシーの `.md` も可。該当するサブシステム要件も）を読み、設計の根拠を固める。
-3. **対象解決** — 全体版か、サブシステム版かを 1 問だけ質問する。サブシステムの場合は、トップレベルか既存サブシステムの下にネストするかも確認する。新規サブシステムでは `next_subsystem_id.sh [parent-dir]` と `ensure_subsystem_dir.sh <name> [parent-dir]` を使う。テンプレート内の `{{EXTENDS_DESIGN_PATH}}` は、トップレベルなら `../../main-basic-design.html`、ネストなら親設計書への相対パスに解決する。対象ファイルが既に存在すれば HALT。詳細は `references/constraints-and-review.md`。
-4. **テンプレート＋ルールの読み込み** — 対応する 2 ファイル組を `references/` から読み込む。
-   - 全体版：`main-basic-design-template.html` ＋ `main-basic-design-template-rules.md`
-   - サブシステム版：`subsystem-basic-design-template.html` ＋ `subsystem-basic-design-template-rules.md`
-5. **ブレインストーミング** — `references/brainstorming-rules.md` に従い、設計が固まるまで反復する。
-6. **執筆** — まず `../_shared/scripts/ensure_doc_assets.sh` を実行して `docs/_assets/` を用意する。テンプレートのセクション構造を厳密に保って書く。本文は `../_shared/references/document-readability.md` で定義された 10 要素の可読性フレームワークを **MUST** 適用する。本文中の ID は名称先行形「名称（ID）」で参照する（`../_shared/references/id-conventions.md`）。**テスト戦略 tier**（`strict` / `pipeline` / `ui`）と 1〜3 文の選定理由は **MUST** 必須。詳細は `../implementing-from-spec/references/tdd-discipline.md` §Test Strategy Tiers。メタデータ（spec-meta）およびクロスドキュメントリンクは `../_shared/references/doc-reference-syntax.md` と `../_shared/references/doc-lifecycle.md` に **MUST** 従う。
-7. **機械検証** — `../_shared/scripts/check_doc_links.sh --root docs --strict` と `../_shared/scripts/check_readability.sh --root docs --strict` を実行。エラーは検証ゲート前に全て修正する。
-8. **検証** — `verification-before-completion`（document mode）を呼び出す。通るまで再実行する。詳細は `references/constraints-and-review.md` §Verification Gate。
-9. **レビュー** — `code-review-loop` を呼び出す。パラメータと修正方針は `references/constraints-and-review.md` §Mandatory Design Review を参照。
-10. **報告** — 文書パス、検証エビデンス、`Review:` の結果行を提示する。
+## Steps
 
-## フロー図
+0. **Resolve locale** — apply `../_shared/templates/README.md`. `ja` loads templates from this skill's `references/`; `en` loads from `../_shared/templates/en/`. Record the resolved locale and use it consistently for all subsequent template loads.
+1. **Guard** — run `check_doc_exists.sh docs/main-requirements.html`. If absent, HALT. See `references/constraints-and-review.md`.
+2. **Read requirements** — read `docs/main-requirements.html` (legacy `.md` also accepted; include the relevant subsystem requirements) so the design is grounded.
+3. **Resolve target** — ask exactly one question: whole-system or subsystem? For a subsystem, also confirm whether it is top-level or nested under an existing subsystem. For new subsystems use `next_subsystem_id.sh [parent-dir]` and `ensure_subsystem_dir.sh <name> [parent-dir]`. Resolve `{{EXTENDS_DESIGN_PATH}}` in the template to `../../main-basic-design.html` for top-level, or the relative path to the parent design for nested. If the target file already exists, HALT. See `references/constraints-and-review.md`.
+4. **Load template + rules** — read the matching pair from `references/`.
+   - Whole-system: `main-basic-design-template.html` + `main-basic-design-template-rules.md`
+   - Subsystem: `subsystem-basic-design-template.html` + `subsystem-basic-design-template-rules.md`
+5. **Brainstorm** — follow `references/brainstorming-rules.md`, iterating until the design is solidified.
+6. **Write** — first run `../_shared/scripts/ensure_doc_assets.sh` to prepare `docs/_assets/`. Follow the template's section structure exactly. The drafted text **MUST** apply the 10-element readability framework defined in `../_shared/references/document-readability.md`. IDs in prose use name-first form — "name (ID)" — per `../_shared/references/id-conventions.md`. A **test strategy tier** (`strict` / `pipeline` / `ui`) with a 1–3 sentence rationale is **MUST** (required); see `../implementing-from-spec/references/tdd-discipline.md` §Test Strategy Tiers. Metadata (spec-meta) and cross-document links **MUST** follow `../_shared/references/doc-reference-syntax.md` and `../_shared/references/doc-lifecycle.md`.
+7. **Check docs** — run `../_shared/scripts/check_doc_links.sh --root docs` and `../_shared/scripts/check_readability.sh --root docs --changed-only`. Fix all errors before the verification gate. Warnings (sentence length, boilerplate, etc.) are advisory — report, do not block.
+8. **Verify** — invoke `verification-before-completion` (document mode). Re-run until it passes. See `references/constraints-and-review.md` §Verification Gate.
+9. **Review** — invoke `code-review-loop`. Parameters and fix policy: `references/constraints-and-review.md` §Mandatory Design Review.
+10. **Report** — state the document path, verification evidence, and a `Review:` outcome line.
+
+## Flow
 
 ```mermaid
 flowchart TD
@@ -47,26 +49,26 @@ flowchart TD
     Review --> End([Done])
 ```
 
-## Mermaid 図の品質 (SHOULD)
+## Mermaid Quality (SHOULD)
 
-基本設計書で Mermaid 図を書くときは、対応する図種のルールファイルを `../_shared/beautiful-mermaid-rules/` から **SHOULD** 参照し、整理された読みやすい図にする。
+When writing Mermaid diagrams in a basic design document, the agent **SHOULD** consult the rule file for the matching diagram type in `../_shared/beautiful-mermaid-rules/` to keep diagrams organized and readable.
 
-## 参照
+## References
 
-- `../_shared/references/document-readability.md` — 文書可読性 10 要素（執筆・検証ゲート・レビューで適用）
-- `references/constraints-and-review.md` — ハード制約、検証ゲート、レビュー必須パラメータ
-- `references/brainstorming-rules.md` — 1 メッセージ 1 質問ルール、Visual Companion の同意取得、質問ファイル運用
-- `references/main-basic-design-template.html` — 全体版テンプレート
-- `references/main-basic-design-template-rules.md` — 全体版執筆ルール
-- `references/subsystem-basic-design-template.html` — サブシステム版テンプレート
-- `references/subsystem-basic-design-template-rules.md` — サブシステム版執筆ルール
+- `../_shared/references/document-readability.md` — 10-element readability framework applied during writing, verification, and review
+- `references/constraints-and-review.md` — hard constraints, verification gate, mandatory review parameters
+- `references/brainstorming-rules.md` — one-question-per-message rule, Visual Companion consent, question-file workflow
+- `references/main-basic-design-template.html` — whole-system template
+- `references/main-basic-design-template-rules.md` — whole-system authoring rules
+- `references/subsystem-basic-design-template.html` — subsystem template
+- `references/subsystem-basic-design-template-rules.md` — subsystem authoring rules
 
-## スクリプト（呼び出すこと。再実装しない）
+## Scripts (invoke, do not reimplement)
 
-すべて `../_shared/scripts/` 配下：
+All under `../_shared/scripts/`:
 - `check_doc_exists.sh <path>`
-- `check_doc_links.sh --root docs --strict`
-- `check_readability.sh --root docs --strict`
+- `check_doc_links.sh --root docs`
+- `check_readability.sh --root docs --changed-only`
 - `ensure_doc_assets.sh`
 - `next_subsystem_id.sh [parent-dir]`
 - `ensure_subsystem_dir.sh <name> [parent-dir]`

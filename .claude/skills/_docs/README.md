@@ -240,12 +240,12 @@ TDD の鉄則 (失敗するテスト先行) を強制するサブスキル。プ
 
 #### verification-before-completion
 
-タスク完了を宣言する前に、テスト実行やビルド確認などの検証証拠を要求するゲートです。  
+タスク完了を宣言する前に、テスト実行やビルド確認などの検証証拠を要求するゲートです。検証結果のファイル記録 (evidence: `docs/evidence/` と `.spec-coexist/evidence/` への dual-write) は**オプトインで、既定では無効**です — `.spec-coexist/evidence-enabled` マーカーまたは `SPEC_COEXIST_EVIDENCE=on` で有効化します。無効時も検証の実施自体は必須です。  
 *通常は他スキルから自動的に呼び出されます。*
 
 #### code-review-loop
 
-コードレビューの依頼・フィードバック受領・修正を 1 つのループで処理します。文書差分のレビューには通読観点が必須で、レビュー結果は `Readability (通読)` セクションを含みます。通読を妨げる可読性欠陥は Important 重要度として扱われます。
+コードレビューの依頼・フィードバック受領・修正を 1 つのループで処理します。文書差分のレビューには通読観点が必須で、レビュー結果は `Readability (通読)` セクションを含みます。可読性指摘の大半は Minor で、既定では修正せず最終報告に列挙します（誤読ハザードと理解を妨げる欠陥のみ Critical/Important）。
 
 レビューの往復はコスト管理のため **1 回の起動につき最大 3 ラウンド**に制限されます。Critical も Important も出なかった時点でループは即終了し、3 ラウンド目でも指摘が残る場合は 4 回目を回さずに停止して、未解決の指摘一覧をユーザに提示して判断を仰ぎます（Critical の修正義務そのものは免除されません）。
 
@@ -350,7 +350,7 @@ docs/
 
 - 本文中の ID は 名称（ID） の名前先行形で書きます。裸の ID を使えるのはキー列・トレーサビリティ表・アンカー・メタデータだけです (`_shared/references/id-conventions.md`)。
 - サブ章 (H3 以下) で該当しないテンプレート節は、見出し付きの「該当なし」ではなく各仕様書 §1 の対象外一覧の表にまとめます。章 (H2) 全体が該当しない場合のみ、見出しと 1 行の「該当なし」を残します。
-- 機械チェッカー `check_readability.sh --root docs --strict` が、裸 ID・定型句・120 字超の長文・placeholder の残存などを検出します。verification ゲートと CI で自動実行されます。
+- 機械チェッカー `check_readability.sh --root docs` が、裸 ID・定型句・120 字超の長文・placeholder の残存などを検出します。verification ゲートと CI で自動実行されます。error（定型句・placeholder など）のみがゲートを止め、warning（文長・裸 ID など）は報告のみです。`--changed-only` で変更ファイルだけに絞れます。
 - チェッカー (`check_doc_links` / `check_readability`) の走査対象は spec-coexist が生成する仕様書 (`docs/` 直下の `main-*`、`main-detail-design/`、`subsystems/`) だけです。それ以外に置いたユーザー文書 (ガイド・メモ・ADR など) は走査されず、自由に共存できます。
 
 ---
@@ -373,7 +373,7 @@ python3 .claude/skills/_shared/scripts/visual_server.py
 
 ## CI ワークフロー
 
-スキルを使った開発成果物 (ドキュメントリンクの整合性、エビデンスの完全性、REQ-ID トレーサビリティなど) を CI で検証するための GitHub Actions ワークフローを同梱しています。
+スキルを使った開発成果物 (ドキュメントリンクの整合性、エビデンスの完全性、REQ-ID トレーサビリティなど) を CI で検証するための GitHub Actions ワークフローを同梱しています。エビデンス関連のジョブは、evidence オプトイン (既定では無効 — `.spec-coexist/evidence-enabled` マーカーで有効化) を有効にしたリポジトリでのみ意味を持ちます。
 
 ### 導入方法
 

@@ -135,6 +135,10 @@ fi
 echo ""
 echo "=== Category B: verify_evidence.sh ==="
 
+# Evidence is opt-in (see _shared/references/evidence-optin.md); enable it so
+# the tier-based completeness checks under test actually run.
+export SPEC_COEXIST_EVIDENCE=on
+
 # Helper: run verify_evidence.sh with a scenario fixture as a fake evidence dir.
 # verify_evidence.sh locates evidence at $REPO_ROOT/.spec-coexist/evidence/$TASK_ID.
 # We create a temp repo structure so it finds our fixtures.
@@ -243,6 +247,15 @@ else
     else
         fail "no args → expected exit 2, got $rc"
     fi
+fi
+
+# --- B9: opt-out — verify_evidence.sh no-ops when evidence is not enabled ---
+echo ""
+echo "--- B4: Evidence opt-in ---"
+if SPEC_COEXIST_EVIDENCE=off run_verify_scenario "T1" "${FIXTURES_DIR}/scenarios/t1-no-verification"; then
+    pass "opt-out → verify skipped (exit 0 despite missing evidence)"
+else
+    fail "opt-out → verify should exit 0 when evidence opt-in is not active"
 fi
 
 # ═══════════════════════════════════════════════════════════════

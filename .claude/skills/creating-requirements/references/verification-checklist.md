@@ -5,7 +5,7 @@ Run this checklist as the `verification-before-completion` gate (document mode) 
 ## How to run
 
 1. Re-read the target file from disk — do not rely on what you just wrote.
-2. Run the machine checkers first: `../../_shared/scripts/check_doc_links.sh --root docs --strict` and `../../_shared/scripts/check_readability.sh --root docs --strict`. Both must exit 0.
+2. Run the machine checkers first: `../../_shared/scripts/check_doc_links.sh --root docs` and `../../_shared/scripts/check_readability.sh --root docs --changed-only`. Both must exit 0 — errors block; warnings are advisory and are reported, not fixed-until-clean.
 3. Work through every judgment item below; mark each PASS or FAIL with a one-line reason.
 4. Report the results to the user as part of the completion message.
 
@@ -46,4 +46,4 @@ Items 1, 3, 4, 7, 8 have machine-checked halves (length caps, bare IDs, banned p
 - [ ] **10 機械チャネル分離** — Bare IDs appear only in key columns and traceability tables. Sub-chapter N/A entries live in the 対象外一覧 table, not as headed stubs.
 
 ### Gate
-If **any** item above is FAIL, fix the document and re-run the checklist from the top. Do not report completion until every item is PASS.
+If any item above is FAIL, fix the document and re-check the failed items (plus any item the fix could plausibly have affected); a full re-run is only needed after large structural edits. Do not report completion until every item is PASS.

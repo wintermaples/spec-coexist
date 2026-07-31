@@ -46,6 +46,20 @@ These constraints are declared in `SKILL.md` and enforced by the conformance che
 
 **Why:** Multi-purpose skills defeat description-based triggering (the trigger phrases become diluted) and make the ordered steps branchy and fragile. Splitting produces two sharper skills, and the suite's orchestration layer (`spec-coexist-router`) handles the routing for free.
 
+## C8. Body language is English
+
+**Rule:** The prose of a SKILL.md body and of every `references/*.md` file **MUST** be written in English.
+
+**Why:** The suite's authoring, review, and conformance tooling is English-first, and a single body language keeps the 15 skills stylistically interchangeable — an agent (or maintainer) reading across skills should not context-switch languages mid-pipeline. Mixed-language bodies also make diffs and reviews harder to audit.
+
+**Exceptions — the following stay in Japanese and MUST NOT be translated:**
+- Japanese trigger phrases in the frontmatter `description` (required by §C2).
+- Heading literals originating from the ja templates (e.g. 前提と用語, 対象外一覧, 改訂履歴, 機能一覧, 通読) — these are verbatim references to real template literals; translating them breaks matching.
+- Japanese vocabulary lists that are themselves detection targets (e.g. phrase lists a skill greps for).
+- Example user utterances quoted as trigger-matching exemplars.
+
+**Out of scope:** files that are intentional translation pairs — `_docs/README.md` ↔ `_docs/README.en.md`, and the ja templates plus their template-rules files — keep their designated language.
+
 ## Edge cases
 
 - **Generated content** (tables of contents, auto-updated inventories): count against the 80-line limit. If a generated table is growing, that is a signal to move it to `references/` and have the body link.
