@@ -34,7 +34,7 @@ generated_by: delivery-snapshot skill
 
 ## Completed Requirements (status: active, has verification)
 
-List of REQ-IDs with status=active AND at least one passing `verification-result` evidence.
+List of REQ-IDs with status=active AND a completion signal. When the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), the signal is at least one passing `verification-result` evidence record. When the opt-in is inactive, derive completion from git history and traceability (the REQ-ID has at least one referencing test-ID); in that case the snapshot **MUST** state that the completion basis is weaker (no verification evidence recorded).
 
 | REQ-ID | Title | Subsystem | Verification Date |
 | --- | --- | --- | --- |
@@ -78,6 +78,7 @@ Tests referencing non-existent REQ-IDs (from traceability matrix).
 ## Field definitions
 
 - **Age**: calendar days since the file was first committed (via `git log --follow --diff-filter=A`).
+- **Verification Date**: taken from the passing `verification-result` evidence when the evidence opt-in is active; "— (opt-in inactive)" otherwise.
 - **Owner**: extracted from the doc frontmatter if an `owner` field exists; otherwise "—".
 - **Coverage %**: `(covered / total) * 100`, rounded to nearest integer.
 - **Reporting period**: default 14 days; overridable via `--since` flag if the skill supports it.

@@ -42,6 +42,13 @@ case "${RESULT}" in
     *) echo "FAIL: result must be 'pass' or 'fail', got '${RESULT}'" >&2; exit 2 ;;
 esac
 
+# Evidence recording is opt-in (see _shared/references/evidence-optin.md).
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if ! bash "${SCRIPT_DIR}/evidence_enabled.sh"; then
+    echo "write_evidence.sh: evidence opt-in not active — nothing recorded" >&2
+    exit 0
+fi
+
 # Locate repo root (fall back to cwd if not in a git repo).
 if REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"; then
     :

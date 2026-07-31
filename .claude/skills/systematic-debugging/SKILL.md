@@ -15,7 +15,7 @@ This skill **MUST NOT** invoke any `superpowers:*` skill. It **MUST** invoke the
 ## Hard Constraints (RFC 2119)
 
 - Once a hypothesis is formed, evidence **MUST** be collected before any code change (see `references/hypothesis-evidence-loop.md`).
-- After applying a fix, the original symptom **MUST** be confirmed non-reproducing with fresh, recorded evidence — not from memory.
+- After applying a fix, the original symptom **MUST** be confirmed non-reproducing with a fresh run — not from memory. When the evidence opt-in is active (`../_shared/references/evidence-optin.md`), this confirmation **MUST** be recorded as evidence.
 - Completion reports **MUST NOT** contain hedging like "たぶん", "おそらく", "気がする", "probably", "should be". If a hedge is needed, the session is not done.
 
 ## References

@@ -17,7 +17,7 @@ Before brainstorming, the agent **MUST** read recent diffs of the spec documents
 
 ## TDD Iron Law
 
-Every production-code change driven by this skill **MUST** begin with a failing test that is both observed in the current session and recorded via `../../_shared/scripts/record_test_failure.sh` (which writes to `docs/evidence/red-*.log`). See `../../implementing-from-spec/references/tdd-discipline.md` — that document is authoritative for both skills, so do not duplicate it. The only legal bypass is an explicitly-acknowledged `docs/evidence/tdd-waiver-*.md`. If neither artifact exists for the claimed work, `verification-before-completion` **MUST** HALT.
+Every production-code change driven by this skill **MUST** begin with a failing test observed in the current session. See `../../implementing-from-spec/references/tdd-discipline.md` — that document is authoritative for both skills, so do not duplicate it. The only legal bypass is an explicitly user-acknowledged waiver. When the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), the failure **MUST** additionally be recorded via `../../_shared/scripts/record_test_failure.sh` (which writes to `docs/evidence/red-*.log`), the waiver **MUST** take the form of a `docs/evidence/tdd-waiver-*.md` file, and `verification-before-completion` **MUST** HALT if neither artifact exists for the claimed work; when it is not, skip the recording — the discipline itself (a failing test observed before production code) still applies.
 
 ## Verification gate
 

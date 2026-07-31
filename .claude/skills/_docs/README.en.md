@@ -238,12 +238,12 @@ Pre-review self-check for naming, complexity, boundaries, and error handling.
 
 #### verification-before-completion
 
-A hard gate that requires fresh verification evidence (test runs, build checks) before any completion claim.  
+A hard gate that requires fresh verification evidence (test runs, build checks) before any completion claim. Recording that evidence to files (dual-write to `docs/evidence/` and `.spec-coexist/evidence/`) is **opt-in and disabled by default** — enable it with the `.spec-coexist/evidence-enabled` marker or `SPEC_COEXIST_EVIDENCE=on`. The verification itself is always required.  
 *Typically invoked automatically by other skills.*
 
 #### code-review-loop
 
-Handles the full review cycle: request review, receive feedback, verify fixes. Document diffs get a mandatory linear-reading (通読) perspective: reviews include a `Readability (通読)` section, and readability defects that block linear reading are Important severity.
+Handles the full review cycle: request review, receive feedback, verify fixes. Document diffs get a mandatory linear-reading (通読) perspective: reviews include a `Readability (通読)` section. Most readability findings are Minor and are deferred by default (listed in the final report, not fixed in the loop); only misreading hazards and genuine comprehension blockers are Critical/Important.
 
 To keep cost bounded, the loop runs **at most 3 rounds per invocation**. It stops as soon as a round returns no Critical and no Important findings. If findings remain open at the cap, the skill halts instead of dispatching a 4th reviewer and reports the open items for a user decision — the obligation to fix Critical findings is unchanged.
 
@@ -369,7 +369,7 @@ python3 .claude/skills/_shared/scripts/visual_server.py
 
 ## CI Workflow
 
-A GitHub Actions workflow is included to verify artifacts produced by the skills — document link integrity, evidence completeness, REQ-ID traceability, and more.
+A GitHub Actions workflow is included to verify artifacts produced by the skills — document link integrity, evidence completeness, REQ-ID traceability, and more. The evidence-related jobs are only meaningful in repositories that have activated the evidence opt-in (disabled by default — enable with the `.spec-coexist/evidence-enabled` marker).
 
 ### Setup
 

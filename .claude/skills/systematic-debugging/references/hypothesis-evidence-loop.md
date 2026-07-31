@@ -10,13 +10,13 @@ Conformance keywords follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) /
 2. **Prediction before experiment (MUST).** 実験を走らせる前に「成功した場合の出力」と「棄却された場合の出力」を書くこと。書けない実験は実験ではない。
 3. **One hypothesis at a time (MUST).** 並行して複数仮説を動かしてはならない。交絡する (`common-failure-patterns.md` #6 Shotgun)。
 4. **Cheapest experiment first (SHOULD).** 最も安く仮説を落とせる実験を選ぶこと。print log > unit test > full e2e。
-5. **Disproof is a result (MUST record).** 棄却された仮説も evidence に記録すること。棄却履歴が次の仮説の品質を決める。
+5. **Disproof is a result (MUST record).** 棄却された仮説も記録すること (evidence opt-in 有効時は evidence ファイルに、無効時はセッション内のデバッグノートに)。棄却履歴が次の仮説の品質を決める。
 6. **Keep/Reject is binary (MUST).** 「部分的に正しい」は **棄却扱い**。分解して新しい仮説を立てる。
-7. **Evidence schema binding (MUST).** 各ループの記録は `proof-type: debug-hypothesis` として `write_evidence.sh` 経由で `docs/evidence/` に残すこと。
+7. **Evidence schema binding (MUST when the opt-in is active).** evidence opt-in が有効な場合 (`../../_shared/references/evidence-optin.md`)、各ループの記録は `proof-type: debug-hypothesis` として `write_evidence.sh` 経由で `docs/evidence/` に残すこと (MUST)。無効な場合はファイル記録は行わず、下記の標準記録フォーマットをセッション内で維持する。
 
 ## Canonical record / 標準記録フォーマット
 
-Evidence body の中に以下のブロックを含めること (MUST):
+各ループの記録 (evidence opt-in 有効時は evidence body、無効時はセッション内のデバッグノート) に以下のブロックを含めること (MUST):
 
 ```
 ### Hypothesis H<N>

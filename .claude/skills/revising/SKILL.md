@@ -54,7 +54,7 @@ The mode is detected from the user's request.
 5. Apply targeted, minimal implementation changes.
 6. Pass `spec-coexist:verification-before-completion` (code mode).
 7. Run `spec-coexist:pre-review-self-check` (MUST for T2/T3, RECOMMENDED for T1), then invoke `spec-coexist:code-review-loop` and handle feedback (mandatory for all tiers — small revisions are where silent regressions hide).
-8. Report diff summary, evidence paths, and `Review:` outcome line.
+8. Report diff summary and `Review:` outcome line, citing evidence paths when they were recorded (evidence opt-in active — see `../_shared/references/evidence-optin.md`).
 
 ## Flow
 
@@ -89,4 +89,4 @@ flowchart TD
 - `scripts/gen_questions_path.sh` — canonical path for pending-questions file
 - `../_shared/scripts/check_doc_exists.sh` — document existence check
 - `../_shared/scripts/check_doc_links.sh` — link + lifecycle checker
-- `../_shared/scripts/record_test_failure.sh` — RED evidence capture
+- `../_shared/scripts/record_test_failure.sh` — RED observation (persists evidence only when the evidence opt-in is active)

@@ -28,7 +28,7 @@ A debugging session **MUST** halt and re-enter the hypothesis loop whenever any 
 ## 使い方 / Usage
 
 1. このリストは `procedure.md` の step 3 (Hypothesize) と step 7 (Fix) の直前に **MUST** 読み返すこと。
-2. ヒットした危険思考は evidence に記録 (`proof-type: debug-hypothesis`) し、どの反論で棄却したかを残すこと (MUST)。
+2. ヒットした危険思考は記録し、どの反論で棄却したかを残すこと (MUST) — evidence opt-in 有効時は evidence に (`proof-type: debug-hypothesis`)、無効時はセッション内のデバッグノートに。
 3. 2 件以上ヒットした場合、session を一旦 pause し `hypothesis-evidence-loop.md` に戻ること (MUST)。
 
 参照: `references/rationalization-table.md`, `references/common-failure-patterns.md`, `references/hypothesis-evidence-loop.md`.

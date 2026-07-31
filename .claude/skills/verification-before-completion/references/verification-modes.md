@@ -17,9 +17,9 @@ If any of these are absent, the agent **MUST** say so explicitly rather than sil
 
 ### Tier-aware TDD evidence
 
-When the claim is driven by `implementing-from-spec` or `revising`, the gate **MUST** read the declared `test-strategy` tier from the target basic design and confirm the *tier-appropriate* evidence shape. Absent or wrong-shape evidence → HALT.
+When the claim is driven by `implementing-from-spec` or `revising`, the gate **MUST** read the declared `test-strategy` tier from the target basic design. When the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), the gate **MUST** confirm the *tier-appropriate* evidence shape below; absent or wrong-shape evidence → HALT. When it is not active, no evidence files are required and the table does not apply: it is sufficient that the tier-appropriate failing runs were observed in the current session and that the gate runs the tests freshly and reads the output — the discipline itself still applies.
 
-| Tier | Required artifacts for PASS |
+| Tier | Required artifacts for PASS (opt-in active) |
 |---|---|
 | `strict` *(default)* | One `docs/evidence/red-*.log` per acceptance criterion bullet, or a documented `docs/evidence/tdd-waiver-*.md`. |
 | `pipeline` | One `docs/evidence/red-*.log` per transform stage **and** the committed sample fixture(s) referenced by that stage under `docs/fixtures/{stage}/` (input + expected output). Missing fixture = HALT even if a RED log exists. |

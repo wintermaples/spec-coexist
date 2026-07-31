@@ -356,7 +356,8 @@ def collect_docs(root: Path, include_fixtures: bool = False) -> list[Path]:
 
 
 def check(root: Path, strict: bool, stale_days: int = STALE_DRAFT_DAYS,
-          include_fixtures: bool = False) -> list[Finding]:
+          include_fixtures: bool = False,
+          check_evidence: bool = False) -> list[Finding]:
     findings: list[Finding] = []
     doc_files = collect_docs(root, include_fixtures)
     docs: dict[Path, DocMeta] = {}
@@ -458,12 +459,14 @@ def check(root: Path, strict: bool, stale_days: int = STALE_DRAFT_DAYS,
                             f"(expected deprecated/superseded)", str(target))
                 )
 
-    # ─── Active REQ-ID evidence verification ───
+    # ─── Active REQ-ID evidence verification (opt-in via --check-evidence) ───
     # For each doc with status=active, check that every REQ-ID has at least one
-    # verification-result evidence in .spec-coexist/evidence/.
+    # verification-result evidence in .spec-coexist/evidence/. Evidence is an
+    # opt-in feature (_shared/references/evidence-optin.md), so this check only
+    # runs when explicitly requested.
     evidence_dir = root.parent / ".spec-coexist" / "evidence"
     evidence_req_ids: set[str] = set()
-    if evidence_dir.is_dir():
+    if check_evidence and evidence_dir.is_dir():
         for ev_file in evidence_dir.rglob("*.json"):
             try:
                 ev_data = json.loads(ev_file.read_text(encoding="utf-8"))
@@ -474,19 +477,20 @@ def check(root: Path, strict: bool, stale_days: int = STALE_DRAFT_DAYS,
             except Exception:
                 pass
 
-    for src, meta in docs.items():
-        if meta.status != "active":
-            continue
-        text = src.read_text(encoding="utf-8")
-        req_ids_in_doc = set(REQ_ID_RE.findall(text))
-        for req_id in sorted(req_ids_in_doc):
-            if req_id not in evidence_req_ids:
-                findings.append(
-                    Finding(
-                        "EVIDENCE_MISSING", "warning", str(src),
-                        f"active REQ-ID {req_id} has no passing verification-result evidence"
+    if check_evidence:
+        for src, meta in docs.items():
+            if meta.status != "active":
+                continue
+            text = src.read_text(encoding="utf-8")
+            req_ids_in_doc = set(REQ_ID_RE.findall(text))
+            for req_id in sorted(req_ids_in_doc):
+                if req_id not in evidence_req_ids:
+                    findings.append(
+                        Finding(
+                            "EVIDENCE_MISSING", "warning", str(src),
+                            f"active REQ-ID {req_id} has no passing verification-result evidence"
+                        )
                     )
-                )
 
     # ─── Stale draft detection ───
     # Warn if a draft document has not been modified for STALE_DRAFT_DAYS.
@@ -566,6 +570,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--include-fixtures", action="store_true",
                     help="also scan intentional bad-data test fixtures "
                          "(used by the checker's own test suite)")
+    ap.add_argument("--check-evidence", action="store_true",
+                    help="also warn about active REQ-IDs lacking passing "
+                         "verification-result evidence (evidence is opt-in; "
+                         "see _shared/references/evidence-optin.md)")
     args = ap.parse_args(argv)
 
     root = Path(args.root).resolve()
@@ -577,7 +585,8 @@ def main(argv: list[str]) -> int:
         return 2
 
     findings = check(root, args.strict, stale_days=args.stale_days,
-                     include_fixtures=args.include_fixtures)
+                     include_fixtures=args.include_fixtures,
+                     check_evidence=args.check_evidence)
     errors = [f for f in findings if f.level == "error"]
     warnings = [f for f in findings if f.level == "warning"]
     scanned = collect_docs(root, args.include_fixtures)

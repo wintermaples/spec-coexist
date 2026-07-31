@@ -57,7 +57,8 @@ Any "no" is **at least Important**.
 - Are there commented-out blocks? Delete them; git is the archive.
 - Are there parameters, imports, or local variables the diff introduced and never reads?
 - Are there functions added in this diff that have no caller? If a caller is coming in a later
-  commit, is that stated in the evidence record?
+  commit, is that stated in the evidence record (or, when the evidence opt-in is inactive, in the
+  self-review summary)?
 
 ## 7. Secrets
 

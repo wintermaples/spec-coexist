@@ -32,7 +32,7 @@ spec-coexist スキルスイートは、すべてのタスクを 4 つのティ�
 
 **必要スキル**: `spec-coexist:fast-path` → 内部で `test-driven-implementation` + `verification-before-completion`。
 **スキップ可能**: spec 文書作成、design 文書作成、problem-space 探索。
-**最低限**: テストが先 (TDD)、verification 通過。
+**最低限**: テストが先 (TDD)、verification 通過。evidence のファイル記録はオプトイン (`../../_shared/references/evidence-optin.md`) — 無効時は実施のみで記録不要。
 
 ### T2: medium
 

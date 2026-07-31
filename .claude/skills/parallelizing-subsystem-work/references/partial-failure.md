@@ -56,7 +56,7 @@ Rollback (undo merges already performed) is required when a problem is discovere
 
 1. **Integration test failure after partial merge** — some worktrees merged successfully, but the combined state fails the parent-branch test suite.
 2. **Late-discovered conflict** — a merge conflict surfaces during consolidation that `isolation-rules.md` should have caught.
-3. **Evidence integrity failure** — `verify_evidence.sh` rejects the merged evidence because timestamps or commit SHAs are inconsistent.
+3. **Evidence integrity failure** — `verify_evidence.sh` rejects the merged evidence because timestamps or commit SHAs are inconsistent (applies only when the evidence opt-in is active — `../../_shared/references/evidence-optin.md`).
 
 ### Rollback procedure:
 
@@ -64,7 +64,7 @@ Rollback (undo merges already performed) is required when a problem is discovere
 2. Reset to the commit before the first merge: `git reset --hard <pre-consolidation-sha>`
    - The pre-consolidation SHA **MUST** have been recorded at the start of step 7 (consolidation).
 3. Worktree branches remain intact — they are not deleted during rollback.
-4. Write evidence: `docs/evidence/parallel-rollback-{YYYY-MM-DD}.md` containing:
+4. Record the rollback — when the evidence opt-in is active, write `docs/evidence/parallel-rollback-{YYYY-MM-DD}.md`; otherwise report the same contents to the user directly — containing:
    - Which worktrees were merged before the failure
    - The rollback trigger (test failure, conflict, evidence integrity)
    - The pre-rollback SHA and the reset target SHA
@@ -73,12 +73,12 @@ Rollback (undo merges already performed) is required when a problem is discovere
 ### What NOT to rollback:
 
 - Individual worktree branches — they contain valid, verified work.
-- Evidence files within worktrees — they are the audit trail.
+- Evidence files within worktrees (when recorded) — they are the audit trail.
 - The worktree directories themselves — they may be needed for retry.
 
 ## Evidence Merge Rules Between Worktrees
 
-Each worktree produces evidence files in `.spec-coexist/evidence/{subsystem-id}/`. When consolidating:
+When the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), each worktree produces evidence files in `.spec-coexist/evidence/{subsystem-id}/`. When it is inactive, no evidence files exist and Rules 1–3 do not apply — the subagents' report texts serve as the record. When consolidating:
 
 ### Rule 1: No evidence file sharing
 
@@ -103,9 +103,9 @@ If a worktree fails:
 
 After merging successful worktrees, run `verification-before-completion` once on the parent branch. This aggregate verification:
 
-- Confirms that per-worktree evidence files exist and are valid
+- Confirms that per-worktree evidence files exist and are valid (when the opt-in is active)
 - Runs the full test suite (not just per-subsystem)
-- Produces its own evidence file: `.spec-coexist/evidence/parallel-aggregate-{YYYY-MM-DD}.json`
+- When the opt-in is active, produces its own evidence file: `.spec-coexist/evidence/parallel-aggregate-{YYYY-MM-DD}.json`
 
 ## Recovery: Retrying the Failed Worktree
 
@@ -119,11 +119,13 @@ After successfully consolidating the other worktrees:
 
 ## Recording
 
-Every partial-failure event **MUST** produce:
+When the evidence opt-in is active (`../../_shared/references/evidence-optin.md`), every partial-failure event **MUST** produce:
 
 ```
 docs/evidence/parallel-partial-failure-{YYYY-MM-DD}.md
 ```
+
+When the opt-in is inactive, the same contents **MUST** be reported to the user in the session instead.
 
 Contents:
 - Date, parent branch, set of dispatched subsystems

@@ -36,7 +36,7 @@ Any of the following counts as a "completion claim" and therefore **MUST** be pr
 | 3 | **READ** | Read the full output; check exit code, failure counts, warnings. |
 | 4 | **VERIFY** | Compare observed output to the claim. Fix or report honestly if they disagree. |
 | 5 | **CLAIM WITH EVIDENCE** | Make the claim *with* what / how / result attached. |
-| 6 | **RECORD** | Append an evidence file under `docs/evidence/` via `_shared/scripts/write_evidence.sh`. **MUST** run on both pass and fail. |
+| 6 | **RECORD** | *Only when the evidence opt-in is active* (`../_shared/references/evidence-optin.md`): append an evidence file under `docs/evidence/` via `_shared/scripts/write_evidence.sh`, on both pass and fail. When the opt-in is not active, skip this step — steps 1–5 are the gate. |
 
 Full step definitions, examples, rationale, and flow diagram: `references/gate-steps.md`.
 Evidence file schema and retention policy: `references/evidence-schema.md`.
@@ -70,11 +70,11 @@ It verifies that the necessary tooling is present. It does **NOT** run tests —
 
 ## Failure handling
 
-If VERIFY (step 4) fails, fix the underlying issue OR report actual status honestly — **MUST NOT** claim completion. Step 6 (RECORD) **MUST** still run with `result: fail`; only a passing VERIFY may be recorded with `result: pass`.
+If VERIFY (step 4) fails, fix the underlying issue OR report actual status honestly — **MUST NOT** claim completion. When the evidence opt-in is active, step 6 (RECORD) **MUST** still run with `result: fail`; only a passing VERIFY may be recorded with `result: pass`.
 
-## Evidence recording (step 6)
+## Evidence recording (step 6 — opt-in)
 
-Invoke:
+Evidence recording is opt-in (`../_shared/references/evidence-optin.md`); the script no-ops when the opt-in is not active. When it is active, invoke:
 
 ```bash
 .claude/skills/_shared/scripts/write_evidence.sh <code|document> "<subject>" "<proof-command>" <pass|fail> [review-ref]

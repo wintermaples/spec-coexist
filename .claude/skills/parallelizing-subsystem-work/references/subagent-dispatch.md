@@ -29,8 +29,11 @@ You are implementing subsystem "{subsystem-id}" in an isolated git worktree.
    the subsystem according to requirements and design.
 3. Run `spec-coexist:test-driven-implementation` — RED phase first,
    then GREEN.
-4. Run `spec-coexist:verification-before-completion` and record evidence
-   in `.spec-coexist/evidence/{subsystem-id}/`.
+4. Run `spec-coexist:verification-before-completion`. When the evidence
+   opt-in is active (`.spec-coexist/evidence-enabled` marker or
+   `SPEC_COEXIST_EVIDENCE=on`), record evidence in
+   `.spec-coexist/evidence/{subsystem-id}/`; otherwise include the
+   verification results in your final report text.
 5. Commit all changes on branch parallel/{subsystem-id}.
 
 ## Constraints
@@ -44,7 +47,8 @@ You are implementing subsystem "{subsystem-id}" in an isolated git worktree.
 When done, report:
 - Commit SHA of your final commit
 - Test results (pass count, fail count)
-- Evidence file paths created
+- Evidence file paths created (if the evidence opt-in is active;
+  otherwise a verification summary)
 - Any blockers or deviations from the design
 ```
 
@@ -81,7 +85,7 @@ Once all agents finish, the parent collects results into a structured report:
 
 | Subsystem | Status | Commit SHA | Tests | Evidence |
 |---|---|---|---|---|
-| {id} | success/failed/partial | abc1234 | 12 pass, 0 fail | .spec-coexist/evidence/{id}/ |
+| {id} | success/failed/partial | abc1234 | 12 pass, 0 fail | .spec-coexist/evidence/{id}/ or "n/a (opt-in inactive)" |
 | ... | ... | ... | ... | ... |
 
 ### Blockers

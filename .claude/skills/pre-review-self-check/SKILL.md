@@ -32,7 +32,7 @@ Findings from this skill **MUST** be fixed locally; do not defer them to the rev
 ## References
 
 - `references/code-quality-checklist.md` — SOLID, naming, complexity, boundaries, error handling, dead code, secrets, logging.
-- `references/self-review-protocol.md` — exact procedure: diff, walk checklist, classify, fix, write evidence.
+- `references/self-review-protocol.md` — exact procedure: diff, walk checklist, classify, fix, record outcome.
 - `references/red-flags.md` — bilingual rationalization table.
 
 ## Scripts
@@ -45,8 +45,8 @@ Findings from this skill **MUST** be fixed locally; do not defer them to the rev
 2. Read `references/code-quality-checklist.md`; tick every item per changed file.
 3. Classify findings (Critical / Important / Minor). Critical + Important should be fixed in-session. Minor may be deferred with rationale.
 4. Read `references/red-flags.md`. Reject any matching rationalization.
-5. Write evidence via `../_shared/scripts/write_evidence.sh` with `proof-type: self-review`.
-6. Only after evidence is written may the caller invoke `spec-coexist:code-review-loop`.
+5. When the evidence opt-in is active (`../_shared/references/evidence-optin.md`), write evidence via `../_shared/scripts/write_evidence.sh` with `proof-type: self-review`. When it is inactive, no evidence file is written — the outcome (per-file results, deferred Minor findings, red-flag scan result) **MUST** still be reported in-session.
+6. When the evidence opt-in is active, only after that evidence is written may the caller invoke `spec-coexist:code-review-loop`. When it is inactive, the caller may proceed once steps 1–4 are complete and findings are reported.
 
 ## Hard Constraints
 
@@ -65,6 +65,6 @@ flowchart TD
     D --> E{Critical/Important<br/>remain?}
     E -- Yes --> F[Fix in-session] --> B
     E -- No --> G[Check red-flags]
-    G --> H[write_evidence proof-type: self-review]
+    G --> H[Record outcome<br/>write_evidence if opt-in active]
     H --> I[Hand off to code-review-loop]
 ```

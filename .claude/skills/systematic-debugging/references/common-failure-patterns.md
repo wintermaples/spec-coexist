@@ -31,7 +31,7 @@ Conformance keywords follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) /
 - Fix commit にテストファイルの変更が含まれない。
 - 「後で書く」「今回は急ぎだから」が出た (→ `rationalization-table.md` #2)。
 
-**Counter-action (MUST).** `principles.md` §3 に従い、reproducing test を同一 commit に含める。合理的に追加できない場合は理由を evidence に記録する。
+**Counter-action (MUST).** `principles.md` §3 に従い、reproducing test を同一 commit に含める。合理的に追加できない場合は理由を記録する (evidence opt-in 有効時は evidence に、無効時は最終報告に)。
 
 ---
 
@@ -41,7 +41,7 @@ Conformance keywords follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) /
 
 **Detection signal.**
 - "works now", "fixed it", "should be good" をフレッシュな proof 無しで発言。
-- Evidence ファイルが無い / `proof_hash` が無い。
+- (evidence opt-in 有効時) Evidence ファイルが無い / `proof_hash` が無い。
 
 **Counter-action (MUST NOT).** `verification-before-completion` を通すまで "done" を名乗らない。
 
@@ -97,19 +97,19 @@ Conformance keywords follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) /
 
 ## 8. Silent Retry Loop / 無音リトライ
 
-**Definition.** `verification-before-completion` が FAIL を返したあと、evidence に `result: fail` を残さず再試行を繰り返す。
+**Definition.** `verification-before-completion` が FAIL を返したあと、FAIL を記録・報告せずに再試行を繰り返す。
 
 **Detection signal.**
-- `docs/evidence/` に該当 subject の `fail` レコードが無い。
+- evidence opt-in 有効時: `docs/evidence/` に該当 subject の `fail` レコードが無い。無効時: FAIL がセッション報告に現れない。
 - Session 履歴上では FAIL → 再試行 → PASS の経路が見える。
 
-**Counter-action (MUST).** FAIL は **必ず** evidence に残す。Silent retry は `evidence-schema.md` の invariant を破壊する。
+**Counter-action (MUST).** FAIL は **必ず** 報告に残す。evidence opt-in が有効な場合 (`../../_shared/references/evidence-optin.md`) は evidence にも `result: fail` として残すこと (MUST) — Silent retry は `evidence-schema.md` の invariant を破壊する。
 
 ---
 
 ## 使い方 / Usage
 
 - Step 7 (Fix) 前に **全 8 パターンをスキャン** すること (MUST)。
-- ヒットしたら evidence に `proof-type: debug-hypothesis` として pattern ID (1-8) と counter-action の実施結果を記録すること (MUST)。
+- ヒットしたら pattern ID (1-8) と counter-action の実施結果を記録すること (MUST) — evidence opt-in 有効時は `proof-type: debug-hypothesis` の evidence として、無効時はセッション内のデバッグノート / 最終報告として。
 
 参照: `references/red-flags.md`, `references/rationalization-table.md`, `references/hypothesis-evidence-loop.md`, `references/anti-patterns.md`.

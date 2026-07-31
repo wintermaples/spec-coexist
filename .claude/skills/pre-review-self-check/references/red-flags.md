@@ -23,5 +23,7 @@ Conformance keywords follow RFC 2119.
 | 13 | 「リファクタはこの PR のスコープ外」 | "Refactor is out of scope for this PR" | Correct for large refactors; wrong for a broken name or a dead import **you just introduced**. Fix what you touched. |
 | 14 | 「レビュー前に直しても同じこと」 | "Fixing now vs after review is the same" | It is not. Post-review fixes invalidate the reviewer's context and waste a subagent round-trip. |
 
-Rejection protocol: when a red flag is recognized, the agent **MUST** write `rejected: #<row>` in
-the red-flag scan field of the evidence body and continue the self-review from Step 3.
+Rejection protocol: when a red flag is recognized, the agent **MUST** record `rejected: #<row>` —
+in the red-flag scan field of the evidence body when the evidence opt-in is active
+(`../../_shared/references/evidence-optin.md`), otherwise in the self-review notes and the final
+report — and continue the self-review from Step 3.

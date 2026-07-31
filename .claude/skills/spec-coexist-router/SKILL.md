@@ -85,5 +85,5 @@ flowchart TD
 - `../_shared/references/doc-reference-syntax.md` — cross-document reference syntax
 - `../_shared/references/doc-lifecycle.md` — document lifecycle states
 - `../_shared/references/id-conventions.md` — REQ-ID / DES-ID / test-ID naming rules
-- `../_shared/scripts/check_doc_links.sh` — link + lifecycle + evidence checker
+- `../_shared/scripts/check_doc_links.sh` — link + lifecycle + evidence checker (evidence checks apply only when the evidence opt-in is active — `../_shared/references/evidence-optin.md`)
 - `../_shared/scripts/build_traceability_matrix.sh` — full traceability matrix builder
