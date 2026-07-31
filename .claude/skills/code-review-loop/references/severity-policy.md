@@ -4,7 +4,7 @@
 
 - **Critical** — **MUST** be fixed before the calling skill reports completion.
 - **Important** — **MUST** be fixed before completion, unless the user is explicitly asked and explicitly waives it.
-- **Minor** — **MAY** be deferred. If deferred, the agent **MUST** list them in the final report so they are not lost.
+- **Minor** (including anything a reviewer labels Nit or Suggestion) — **deferred by default**. The agent **MUST NOT** implement Minor items inside the review loop unless the user explicitly asks; instead it **MUST** list them in the final report so they are not lost. Deferred Minor items do not trigger a re-review and do not block completion or merge.
 
 ## Document (spec) reviews
 

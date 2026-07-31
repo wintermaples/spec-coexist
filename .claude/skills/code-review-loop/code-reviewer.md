@@ -80,8 +80,8 @@ You **MAY** read any file in the repository to understand context. You **MUST NO
 #### Important (SHOULD fix before merging)
 [Architecture problems, missing features, test gaps, poor error handling. Same format.]
 
-#### Minor (MAY defer)
-[Style, small optimizations, doc nits. Same format.]
+#### Minor (deferred by default — listed, not fixed)
+[Style, small optimizations, doc nits, suggestions. Same format. These do not block merge and will not be fixed in this loop unless the user asks.]
 
 ### Readability (通読)
 [Document diffs only — mandatory there, even when clean ("No linear-reading defects found."). Each finding: file:line, readability element number (1–10), quoted text, why it stalls the intended reader, suggested rewrite.]

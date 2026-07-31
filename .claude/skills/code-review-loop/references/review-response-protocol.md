@@ -11,6 +11,8 @@ When acting on multi-item feedback, the agent **MUST** implement in this order:
 3. Simple fixes (typos, imports, obvious errors).
 4. Complex fixes (refactors, logic changes).
 
+This ordering applies to **Critical and Important items only**. Minor/Nit/Suggestion items are deferred by default (`severity-policy.md`) — exclude them from the implementation queue and carry them straight to the final report.
+
 Use `scripts/sort_feedback_items.sh` to classify items when the ordering is non-obvious.
 
 After each individual fix, the agent **MUST** run the relevant tests / type checks to confirm no regression before moving on.
